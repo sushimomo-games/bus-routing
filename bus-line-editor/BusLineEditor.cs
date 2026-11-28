@@ -300,11 +300,15 @@ public partial class BusLineEditor : Node
         CurrentBusLineCreationStep = ContinuingEdit;
         GD.Print($"Starting to edit busLine: {busLine.ColorName}");
 
-        _busLineInProgress = new BusLine
-        {
-            ColorName = busLine.ColorName,
-            Color = busLine.Color
-        };
+        // The BusLine constructor takes the next color out of the pool. This temporary
+        // draft is only a copy of a line that already has a color, so give that pool
+        // color straight back. Otherwise every edit uses up a color and the next new
+        // line gets the wrong one.
+        _busLineInProgress = new BusLine();
+        ReturnBusLineColor(new KeyValuePair<string, Color>(
+            _busLineInProgress.ColorName, _busLineInProgress.Color));
+        _busLineInProgress.ColorName = busLine.ColorName;
+        _busLineInProgress.Color = busLine.Color;
         CurrentLevel.AddChild(_busLineInProgress);
 
         _editedBusLine = busLine;
@@ -323,9 +327,16 @@ public partial class BusLineEditor : Node
         BeginMouseTrackingLineAt(clickedNode, busLine.Color);
     }
 
+    /// <summary>
+    /// Saves the edited bus line and leaves the editor.
+    /// </summary>
+    /// <remarks>
+    /// The line is only saved once it is one connected route that starts and ends at
+    /// a bus stop. Otherwise an error is shown and the editor stays open, so the player
+    /// can reconnect the sliced pieces with Add Line, or undo.
+    /// </remarks>
     public static void FinalizeBusLineEdit()
     {
-        var editedBusLine = SelectedBusLine;
         ErrorMessage errorMessage = CurrentLevel.GetNode<ErrorMessage>(ErrorMessageNode);
 
         if (DraftLineSegments.Count > 1)
@@ -335,44 +346,52 @@ public partial class BusLineEditor : Node
         }
 
         // Slicing every road leaves no segments. Treat that as a line that is too short.
-        if (DraftLineSegments.Count == 0)
+        if (DraftLineSegments.Count == 0 || DraftLineSegments[0].Nodes.Count < 2)
         {
             errorMessage.DisplayMessage("BusLine must have at least 2 stops");
-            _busLineInProgress.QueueFree();
-            _busLineInProgress = null;
-            ResetState();
             return;
         }
 
-        // Apply the modified draft segment to the temporary bus line path
-        _busLineInProgress.SetPath(DraftLineSegments[0].Nodes);
-
-        var firstNode = _busLineInProgress.Path.First();
-        var lastNode = _busLineInProgress.Path.Last();
-
-        if (_busLineInProgress.Path.Count < 2)
-        {
-            errorMessage.DisplayMessage("BusLine must have at least 2 stops");
-        }
-        else if (firstNode is not BusStop || lastNode is not BusStop)
+        var nodes = DraftLineSegments[0].Nodes;
+        if (nodes.First() is not BusStop || nodes.Last() is not BusStop)
         {
             errorMessage.DisplayMessage("BusLine must start and end at a bus stop");
-        }
-        else
-        {
-            GD.Print($"BusLine edit successful. New path: {string.Join(", ", _busLineInProgress.Path.Select(node => node.Name))}.");
-            SelectedBusLine.SetPath(_busLineInProgress.Path);
-            UpdateAllHouseStatuses();
+            return;
         }
 
-        // Clean up the draft segments
+        GD.Print($"BusLine edit successful. New path: {string.Join(", ", nodes.Select(node => node.Name))}.");
+        SelectedBusLine.SetPath(nodes);
+        UpdateAllHouseStatuses();
+
+        // Clean up the draft segment and the temporary editing duplicate
         DraftLineSegments[0].QueueFree();
         DraftLineSegments.Clear();
 
         LevelState.RefreshAllBusLineVisuals();
-        _busLineInProgress.QueueFree(); // Clean up the temporary editing duplicate
+        _busLineInProgress.QueueFree();
         _busLineInProgress = null;
         ResetState();
+    }
+
+    /// <summary>
+    /// Called by the Add Line button. While a bus line is being edited, it does not
+    /// start a second bus line. It turns slice mode off and pauses the edit, so the
+    /// player can click a segment end and draw to reconnect the pieces of the same line.
+    /// </summary>
+    /// <returns>True if an edit is in progress and drawing was resumed.</returns>
+    public static bool ResumeDrawingInEdit()
+    {
+        // Edit was clicked but no end stop yet. Start the edit here, like Slice does.
+        if (!IsInEditingMode && CurrentBusLineCreationStep == BeginningEdit
+            && GodotObject.IsInstanceValid(SelectedBusLine) && SelectedBusLine.Path.Count > 0)
+        {
+            StartBusLineEdit(SelectedBusLine, SelectedBusLine.Path[^1]);
+        }
+
+        if (!IsInEditingMode) return false;
+
+        FinalizeDraftSegment(); // removes the mouse tracking line and pauses the edit
+        return true;
     }
 
     /// <summary>
