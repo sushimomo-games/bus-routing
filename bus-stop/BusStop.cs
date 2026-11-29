@@ -15,6 +15,9 @@ public partial class BusStop : RoadNode
     private bool _isHovered = false;
     private bool _isPersistent = false;
 
+    private Vector2 _mousePressPosition;
+    private const float DragThreshold = 10.0f;
+
     /// <summary>
     /// The upgrades that have been purchased for this bus stop.
     /// </summary>
@@ -157,30 +160,36 @@ public partial class BusStop : RoadNode
     /// <summary>
     /// Counts how many houses are able to access bus stop.
     /// Uses ReachableBusStop to check which houses are in radius of current Bus Stop.
-    /// Output is currently to terminal - will be hooked up with Information Panel.
+    /// Displays bus stop data in information panel. Requires
     /// </summary>
     private void _on_bus_stop_clicked(Node viewport,
         InputEvent @event,
         long shapeIdx)
     {
 
-        int _houseCount = 0;
-
-        foreach (House house in LevelState.AllHouses)
+        if (@event is InputEventMouseButton mouseEvent && mouseEvent.ButtonIndex == MouseButton.Left)
         {
-            if (house.ReachableBusStop == this)
+
+            if (mouseEvent.Pressed)
             {
-                _houseCount++;
+                _mousePressPosition = mouseEvent.Position;
             }
-        }
+            else
+            {
+                float distance = _mousePressPosition.DistanceTo(mouseEvent.Position);
 
-        if (@event is InputEventMouseButton mouseEvent && mouseEvent.Pressed && mouseEvent.ButtonIndex == MouseButton.Left)
-        {
-            House.DeselectHouses();
-            LevelState.InformationPanel.ShowBusStop(this, _houseCount);
+                if(distance <= DragThreshold)
+                {
+                    House.DeselectHouses();
+                    LevelState.InformationPanel.ShowBusStop(this, GetHouseCount());
+                }
+            }
+
+            
         }
 
     }
+
     public int GetHouseCount() /// allows outside classes to use this method and logic of counting the houses. Done by Malachi
     {
         int houseCount = 0;
