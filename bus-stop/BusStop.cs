@@ -178,14 +178,14 @@ public partial class BusStop : RoadNode
             {
                 float distance = _mousePressPosition.DistanceTo(mouseEvent.Position);
 
-                if(distance <= DragThreshold)
+                if (distance <= DragThreshold)
                 {
                     House.DeselectHouses();
                     LevelState.InformationPanel.ShowBusStop(this, GetHouseCount());
                 }
             }
 
-            
+
         }
 
     }
