@@ -1,7 +1,10 @@
 using Godot;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using static PathGeometry;
+
+using Vector2 = Godot.Vector2;
 
 public partial class BusLineVisual : Node2D
 {
@@ -326,6 +329,32 @@ public partial class BusLineVisual : Node2D
          }
      }
  }*/
+
+    private bool IsMouseOverBusStop(Vector2 mousePos)
+    {
+        PhysicsPointQueryParameters2D query = new()
+        {
+            Position = mousePos,
+            CollideWithAreas = true,
+            CollideWithBodies = false
+        };
+
+        var results = GetWorld2D().DirectSpaceState.IntersectPoint(query);
+
+        foreach (var result in results)
+        {
+            var collider = result["collider"].AsGodotObject();
+
+            if (collider is Area2D area && area.GetParent() is BusStop)
+            {
+                return true;
+            }
+        }
+
+        return false;
+
+    }
+
     /// This is what makes the buslines actually clickable 
     public override void _UnhandledInput(InputEvent @event)
     {
@@ -334,6 +363,11 @@ public partial class BusLineVisual : Node2D
             mouse.ButtonIndex == MouseButton.Left)
         {
             Vector2 mousePos = GetGlobalMousePosition();
+
+            if (IsMouseOverBusStop(mousePos))
+            {
+                return;
+            }
 
             for (int i = 0; i < _line.Points.Length - 1; i++)
             {
