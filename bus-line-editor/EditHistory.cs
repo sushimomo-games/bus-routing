@@ -96,6 +96,7 @@ public partial class EditHistory
         _undo.RemoveLast();
         edit.Revert();
         _redo.AddLast(edit);
+        SaveGame.SaveCurrentLevel();
         GD.Print("[DEBUG - Editor] Undoing edit: " + edit.GetType().Name);
         GD.Print("[DEBUG - Editor] number of edits in history: " + _undo.Count);
     }
@@ -117,6 +118,7 @@ public partial class EditHistory
         _redo.RemoveLast();
         edit.Apply();
         PushUndo(edit);
+        SaveGame.SaveCurrentLevel();
         GD.Print("[DEBUG - Editor] Redoing edit: " + edit.GetType().Name);
     }
 }

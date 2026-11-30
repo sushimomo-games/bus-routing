@@ -1,80 +1,104 @@
-using System.Threading;
+﻿using System.Threading;
 using Godot;
 using static LevelState;
 using System.Linq;
 using static Path;
 using System.Collections.Generic;
+using Microsoft.CodeAnalysis.VisualBasic.Syntax;
 
 public partial class BusStopDeletor : Area2D
 {
-	private void _on_input_event(Node viewport, InputEvent @event, long shapeIdx)
-	{
-		if (!@event.IsRightMouseClick())
-		{
-			return;
-		}
-		if (Budget < Cost.BusStopRemoval)
-		{
-			var errorMessage = GetTree().CurrentScene.GetNode<ErrorMessage>
-			(
-				ErrorMessageNode
-			);
-			errorMessage.DisplayMessage("Insufficient budget to remove bus stop.");
-			return;
-		}
 
-		var busStop = GetParent<BusStop>();
-		if (BusLineEditor.BusLineInProgress != null && BusLineEditor.DraftLineSegments.Any(segment => segment.Nodes.Contains(busStop)))
-		{
-			var errorMessage = GetTree().CurrentScene.GetNode<ErrorMessage>
-			(
-				ErrorMessageNode
-			);
-			errorMessage.DisplayMessage("Cannot Remove bus stops on lines currently being edited");
-			return;
-		}
+    public void DeleteBusStop()
+    {
+        if (Budget < Cost.BusStopRemoval)
+        {
+            var errorMessage = GetTree().CurrentScene.GetNode<ErrorMessage>(
+                ErrorMessageNode
+            );
+            errorMessage.DisplayMessage("Insufficient budget to remove bus stop.");
+            return;
+        }
 
-		var budgetBefore = Budget;
+        var busStop = GetParent<BusStop>();
+        if (BusLineEditor.BusLineInProgress != null && BusLineEditor.DraftLineSegments.Any(segment => segment.Nodes.Contains(busStop)))
+        {
+            var errorMessage = GetTree().CurrentScene.GetNode<ErrorMessage>(
+                ErrorMessageNode
+            );
+            errorMessage.DisplayMessage("Cannot Remove bus stops on lines currently being edited");
+            return;
+        }
 
-		var position = busStop.GlobalPosition;
+        var budgetBefore = Budget;
+        var position = busStop.GlobalPosition;
 
-		
+        // var affectedRoutes = AllBusLines.Where(busLine => busLine.ContainsNode(busStop)).ToList();
+        // foreach (var busLine in affectedRoutes)
+        // {
+        //     busLine.RemoveExcessLineSegments(busStop);
 
-		var affectedRoutes = AllBusLines.Where(busLine => busLine.ContainsNode(busStop)).ToList();
-		foreach (var busLine in affectedRoutes)
-		{
-			busLine.RemoveNode(busStop);
-			if (busLine.Path.OfType<BusStop>().Count() <= 1)
-			{
-				var busLineList = GetTree().CurrentScene.GetNode<BusLineList>(BusLineListNode);
-				busLineList.DeleteBusLine(busLine, save: false);
-			}
-		}
+        //     if (busLine.Path.OfType<BusStop>().Count() <= 1)
+        //     {
+        //         busLine.Delete();
+        //     }
+        // }
 
-		var A = busStop.Neighbors[0];
-		var B = busStop.Neighbors[1];
-		A.AddNeighbor(B);
-		B.AddNeighbor(A);
-		
-		A.RemoveNeighbor(busStop);
-		B.RemoveNeighbor(busStop);
-		
-		for (int i = busStop.ConnectedEdges.Count - 1; i >= 0; i--)
-		{
-			busStop.ConnectedEdges[i]?.QueueFree();
-		}
+        var affectedRoutes = AllBusLines
+            .Where(busLine => busLine.ContainsNode(busStop))
+            .ToList();
 
-		busStop.QueueFree(); // check _ExitTree() of the BusStop class to see side effects
+        var linePathsBefore = affectedRoutes.ToDictionary(
+            line => line,
+            line => new List<RoadNode>(line.Path)
+        );
 
-		var roadEdgeScene = GD.Load<PackedScene>(RoadEdgeScene);
-		var edge = roadEdgeScene.Instantiate<RoadEdge>();
-		CurrentLevel.AddChild(edge);
-		edge.SetEndpoints(A, B);
+        foreach (var busLine in affectedRoutes)
+        {
+            busLine.RemoveExcessLineSegments(busStop);
+        }
 
-		UpdateAllHouseStatuses();
-		SaveGame.SaveCurrentLevel();
+        var A = busStop.Neighbors[0];
+        var B = busStop.Neighbors[1];
 
-		if (affectedRoutes.Count == 0)
-			EditorState.History.LogEdit(new BusStopEdit(false, budgetBefore, position, A, B, null, upgrades: busStop.PurchasedUpgrades.ToList()));
-	}
+        A.AddNeighbor(B);
+        B.AddNeighbor(A);
+
+        A.RemoveNeighbor(busStop);
+        B.RemoveNeighbor(busStop);
+
+        for (int i = busStop.ConnectedEdges.Count - 1; i >= 0; i--)
+        {
+            busStop.ConnectedEdges[i]?.QueueFree();
+        }
+
+        foreach (var line in AllBusLines.ToList())
+        {
+            if (line.ContainsNode(busStop))
+            {
+                line.RemoveNode(busStop);
+            }
+        }
+
+        busStop.QueueFree();
+
+        var roadEdgeScene = GD.Load<PackedScene>(RoadEdgeScene);
+        var edge = roadEdgeScene.Instantiate<RoadEdge>();
+        CurrentLevel.AddChild(edge);
+        edge.SetEndpoints(A, B);
+
+        UpdateAllHouseStatuses();
+
+        EditorState.History.LogEdit(new BusStopEdit(
+            false,
+            budgetBefore,
+            position,
+            A,
+            B,
+            busStop,
+            linePathsBefore: linePathsBefore,
+            upgrades: busStop.PurchasedUpgrades.ToList()
+        ));
+
+    }
 }

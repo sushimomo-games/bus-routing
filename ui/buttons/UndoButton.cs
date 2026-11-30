@@ -15,7 +15,17 @@ public partial class UndoButton : TextureButton
         {
             GD.Print($"[DEBUG - Undo] Undo pressed (main). CanUndo = {EditorState.History.CanUndo}");
             EditorState.History.Undo();
-            SaveGame.SaveCurrentLevel();
         }
+    }
+
+    public override void _Process(double delta)
+    {
+        // It chooses draft stack while drawing a line, main stack otherwise.
+        var history = BusLineEditor.BusLineInProgress != null
+            ? EditorState.DraftHistory
+            : EditorState.History;
+
+        Disabled = !history.CanUndo;
+        Modulate = Disabled ? new Color(0.2f, 0.2f, 0.2f, 0.25f) : Colors.White;
     }
 }

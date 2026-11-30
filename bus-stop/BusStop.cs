@@ -1,206 +1,232 @@
-using Godot;
+﻿using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 
 public partial class BusStop : RoadNode
 {
-	[Export] public Godot.Collections.Array<RoadEdge> ConnectedEdges = [];
-	public Area2D BusStopArea => GetNode<Area2D>("BusStopArea");
-	public Area2D WalkRadius => GetNode<Area2D>("WalkRadius");
-	private Sprite2D _walkRadiusSprite => WalkRadius.GetNode<Sprite2D>("WalkRadiusSprite");
+    [Export] public Godot.Collections.Array<RoadEdge> ConnectedEdges = [];
+    public Area2D BusStopArea => GetNode<Area2D>("BusStopArea");
+    public Area2D WalkRadius => GetNode<Area2D>("WalkRadius");
+    private Sprite2D _walkRadiusSprite => WalkRadius.GetNode<Sprite2D>("WalkRadiusSprite");
 
-	private readonly HashSet<BusStopUpgrade> _purchasedUpgrades = [];
+    private readonly HashSet<BusStopUpgrade> _purchasedUpgrades = [];
 
-	/// <summary>
-	/// The upgrades that have been purchased for this bus stop.
-	/// </summary>
-	public IReadOnlyCollection<BusStopUpgrade> PurchasedUpgrades => _purchasedUpgrades;
+    private bool _isHovered = false;
+    private bool _isPersistent = false;
 
-	/// <summary>
-	/// Whether this stop is on at least one finished bus line.
-	/// </summary>
-	public bool IsInUse => LevelState.AllBusLines.Any(line => line.ContainsNode(this));
+    /// <summary>
+    /// The upgrades that have been purchased for this bus stop.
+    /// </summary>
+    public IReadOnlyCollection<BusStopUpgrade> PurchasedUpgrades => _purchasedUpgrades;
 
-	/// <summary>
-	/// The sum of the comfort bonuses of the purchased upgrades.
-	/// </summary>
-	public float ComfortBonus => _purchasedUpgrades.Sum(BusStopUpgradeInfo.GetComfortBonus);
+    /// <summary>
+    /// Whether this stop is on at least one finished bus line.
+    /// </summary>
+    public bool IsInUse => LevelState.AllBusLines.Any(line => line.ContainsNode(this));
 
-	/// <summary>
-	/// Fired whenever upgrades are added to or removed from this stop.
-	/// </summary>
-	public event Action UpgradesChanged;
+    /// <summary>
+    /// The amenity penalty for residents boarding at this stop. It starts at
+    /// BaseAmenityPenalty and each purchased upgrade removes its relief:
+    /// BaseAmenityPenalty × (1 − BenchRelief × hasBench − RoofRelief × hasRoof).
+    /// </summary>
+    public float AmenityPenalty => BusUsageModel.CalculateBusStopAmenityPenalty(
+        HasUpgrade(BusStopUpgrade.Bench), HasUpgrade(BusStopUpgrade.Roof));
 
-	public override void _Ready()
-	{
-		base._Ready();
-		LevelState.AllBusStops.Add(this);
-		GD.Print($"Bus stops tracked: {LevelState.AllBusStops.Count}");
-	}
+    /// <summary>
+    /// Fired whenever upgrades are added to or removed from this stop.
+    /// </summary>
+    public event Action UpgradesChanged;
 
-	/// <summary>
-	/// Returns all bus stops that are within walking distance of this bus stop.
-	/// Uses the WalkRadius Area2D to detect nearby BusStopArea collisions.
-	/// </summary>
-	public List<BusStop> GetNearbyBusStops()
-	{
-		return WalkRadius.GetOverlappingAreas()
-			.Select(area => area.GetParent())
-			.OfType<BusStop>()
-			.Where(stop => stop != this)
-			.ToList();
-	}
+    public override void _Ready()
+    {
+        base._Ready();
+        LevelState.AllBusStops.Add(this);
+    }
 
-	/// <summary>
-	/// Returns whether the given upgrade has been purchased for this stop.
-	/// </summary>
-	public bool HasUpgrade(BusStopUpgrade upgrade) => _purchasedUpgrades.Contains(upgrade);
+    /// <summary>
+    /// Determines if the walk radius should persist, depending on whether
+    /// it has been selected by the user or not. Also slightly deepens the color
+    /// so as to indicate which stop is selected while other stops may be
+    /// hovered over.
+    /// </summary>
+    public void SetWalkRadiusPersistence(bool persistent)
+    {
+        _isPersistent = persistent;
+        if (_isPersistent)
+        {
+            WalkRadius.Modulate = new Color(0.35686275f, 1, 2, 1);
+        }
+        else
+        {
+            WalkRadius.Modulate = new Color(0.35686275f, 1f, 1, 0.3529412f);
+        }
 
-	/// <summary>
-	/// Tries to buy an upgrade for this stop, paying from the budget and
-	/// logging an edit so the purchase can be undone.
-	/// </summary>
-	/// <remarks>
-	/// Does not show error messages; the caller turns the result into feedback.
-	/// </remarks>
-	/// <returns>Whether the upgrade was purchased, and if not, why.</returns>
-	public UpgradePurchaseResult TryPurchaseUpgrade(BusStopUpgrade upgrade)
-	{
-		if (HasUpgrade(upgrade)) return UpgradePurchaseResult.AlreadyPurchased;
-		if (!IsInUse) return UpgradePurchaseResult.StopNotInUse;
+        _walkRadiusSprite.Visible = _isHovered || _isPersistent;
+    }
 
-		var cost = BusStopUpgradeInfo.GetCost(upgrade);
-		if (LevelState.Budget < cost) return UpgradePurchaseResult.InsufficientBudget;
+    /// <summary>
+    /// Returns all bus stops that are within walking distance of this bus stop.
+    /// Uses the WalkRadius Area2D to detect nearby BusStopArea collisions.
+    /// </summary>
+    public List<BusStop> GetNearbyBusStops()
+    {
+        return WalkRadius.GetOverlappingAreas()
+            .Select(area => area.GetParent())
+            .OfType<BusStop>()
+            .Where(stop => stop != this)
+            .ToList();
+    }
 
-		var budgetBefore = LevelState.Budget;
-		LevelState.Budget -= cost;
-		_purchasedUpgrades.Add(upgrade);
-		EditorState.History.LogEdit(new BusStopUpgradeEdit(this, upgrade, budgetBefore));
-		LevelState.UpdateAllHouseStatuses();
-		UpgradesChanged?.Invoke();
-		return UpgradePurchaseResult.Purchased;
-	}
+    /// <summary>
+    /// Returns whether the given upgrade has been purchased for this stop.
+    /// </summary>
+    public bool HasUpgrade(BusStopUpgrade upgrade) => _purchasedUpgrades.Contains(upgrade);
 
-	/// <summary>
-	/// Replaces this stop's upgrades without charging or logging an edit.
-	/// Used by undo to restore a deleted stop.
-	/// </summary>
-	internal void SetUpgrades(IEnumerable<BusStopUpgrade> upgrades)
-	{
-		_purchasedUpgrades.Clear();
-		_purchasedUpgrades.UnionWith(upgrades);
-		UpgradesChanged?.Invoke();
-	}
+    /// <summary>
+    /// Tries to buy an upgrade for this stop, paying from the budget and
+    /// logging an edit so the purchase can be undone.
+    /// </summary>
+    /// <remarks>
+    /// Does not show error messages; the caller turns the result into feedback.
+    /// </remarks>
+    /// <returns>Whether the upgrade was purchased, and if not, why.</returns>
+    public UpgradePurchaseResult TryPurchaseUpgrade(BusStopUpgrade upgrade)
+    {
+        if (HasUpgrade(upgrade)) return UpgradePurchaseResult.AlreadyPurchased;
+        if (!IsInUse) return UpgradePurchaseResult.StopNotInUse;
 
-	/// <summary>
-	/// Adds an upgrade without charging or logging an edit.
-	/// Used by redo.
-	/// </summary>
-	internal void AddUpgrade(BusStopUpgrade upgrade)
-	{
-		if (_purchasedUpgrades.Add(upgrade)) UpgradesChanged?.Invoke();
-	}
+        var cost = BusStopUpgradeInfo.GetCost(upgrade);
+        if (LevelState.Budget < cost) return UpgradePurchaseResult.InsufficientBudget;
 
-	/// <summary>
-	/// Removes an upgrade without refunding or logging an edit.
-	/// Used by undo.
-	/// </summary>
-	internal void RemoveUpgrade(BusStopUpgrade upgrade)
-	{
-		if (_purchasedUpgrades.Remove(upgrade)) UpgradesChanged?.Invoke();
-	}
+        var budgetBefore = LevelState.Budget;
+        LevelState.Budget -= cost;
+        _purchasedUpgrades.Add(upgrade);
+        EditorState.History.LogEdit(new BusStopUpgradeEdit(this, upgrade, budgetBefore));
+        LevelState.UpdateAllHouseStatuses();
+        UpgradesChanged?.Invoke();
+        SaveGame.SaveCurrentLevel();
+        return UpgradePurchaseResult.Purchased;
+    }
 
-	// Signals
-	private void _on_bus_stop_area_mouse_entered()
-	{
-		_walkRadiusSprite.Visible = true;
+    /// <summary>
+    /// Replaces this stop's upgrades without charging or logging an edit.
+    /// Used by undo to restore a deleted stop.
+    /// </summary>
+    internal void SetUpgrades(IEnumerable<BusStopUpgrade> upgrades)
+    {
+        _purchasedUpgrades.Clear();
+        _purchasedUpgrades.UnionWith(upgrades);
+        UpgradesChanged?.Invoke();
+    }
 
-	}
+    /// <summary>
+    /// Adds an upgrade without charging or logging an edit.
+    /// Used by redo.
+    /// </summary>
+    internal void AddUpgrade(BusStopUpgrade upgrade)
+    {
+        if (_purchasedUpgrades.Add(upgrade)) UpgradesChanged?.Invoke();
+    }
 
-	private void _on_bus_stop_area_mouse_exited()
-	{
-		_walkRadiusSprite.Visible = false;
-	}
+    /// <summary>
+    /// Removes an upgrade without refunding or logging an edit.
+    /// Used by undo.
+    /// </summary>
+    internal void RemoveUpgrade(BusStopUpgrade upgrade)
+    {
+        if (_purchasedUpgrades.Remove(upgrade)) UpgradesChanged?.Invoke();
+    }
+
+    // Signals
+    private void _on_bus_stop_area_mouse_entered()
+    {
+        _isHovered = true;
+        _walkRadiusSprite.Visible = true;
+    }
+
+    private void _on_bus_stop_area_mouse_exited()
+    {
+        _isHovered = false;
+        if (!_isPersistent)
+        {
+            _walkRadiusSprite.Visible = false;
+        }
+    }
 
 
-	/// <summary>
-	/// Counts how many houses are able to access bus stop.
-	/// Uses ReachableBusStop to check which houses are in radius of current Bus Stop.
-	/// Output is currently to terminal - will be hooked up with Information Panel.
-	/// </summary>
-	private void _on_bus_stop_clicked(Node viewport,
-		InputEvent @event,
-		long shapeIdx)
-	{
+    /// <summary>
+    /// Counts how many houses are able to access bus stop.
+    /// Uses ReachableBusStop to check which houses are in radius of current Bus Stop.
+    /// Output is currently to terminal - will be hooked up with Information Panel.
+    /// </summary>
+    private void _on_bus_stop_clicked(Node viewport,
+        InputEvent @event,
+        long shapeIdx)
+    {
 
-		int _houseCount = 0;
+        int _houseCount = 0;
 
-		foreach (House house in LevelState.AllHouses)
-		{
-			if (house.ReachableBusStop == this)
-			{
-				_houseCount++;
-			}
-		}
+        foreach (House house in LevelState.AllHouses)
+        {
+            if (house.ReachableBusStop == this)
+            {
+                _houseCount++;
+            }
+        }
 
-		if (@event is InputEventMouseButton mouseEvent && mouseEvent.Pressed && mouseEvent.ButtonIndex == MouseButton.Left)
-		{
-			House.DeselectHouses();
-			LevelState.InformationPanel.ShowBusStop(this, _houseCount);
-		}
+        if (@event is InputEventMouseButton mouseEvent && mouseEvent.Pressed && mouseEvent.ButtonIndex == MouseButton.Left)
+        {
+            House.DeselectHouses();
+            LevelState.InformationPanel.ShowBusStop(this, _houseCount);
+        }
 
-	}
-	public int GetHouseCount() /// allows outside classes to use this method and logic of counting the houses. Done by Malachi
-	{
-		int houseCount = 0;
+    }
+    public int GetHouseCount() /// allows outside classes to use this method and logic of counting the houses. Done by Malachi
+    {
+        int houseCount = 0;
 
-		foreach (House house in LevelState.AllHouses)
-		{
-			if (house.ReachableBusStop == this)
-			{
-				houseCount++;
-			}
-		}
+        foreach (House house in LevelState.AllHouses)
+        {
+            if (house.ReachableBusStop == this)
+            {
+                houseCount++;
+            }
+        }
 
-		return houseCount;
-	}
-	public void DeleteAndRestoreRoad()
-{
-	var A = Neighbors[0];
-	var B = Neighbors[1];
+        return houseCount;
+    }
 
-	// reconnect the original road graph
-	A.AddNeighbor(B);
-	B.AddNeighbor(A);
+    public void DeleteAndRestoreRoad()
+    {
+        var A = Neighbors[0];
+        var B = Neighbors[1];
 
-	A.RemoveNeighbor(this);
-	B.RemoveNeighbor(this);
+        A.AddNeighbor(B);
+        B.AddNeighbor(A);
 
-	// remove the split road segments
-	for (int i = ConnectedEdges.Count - 1; i >= 0; i--)
-	{
-		ConnectedEdges[i]?.QueueFree();
-	}
+        A.RemoveNeighbor(this);
+        B.RemoveNeighbor(this);
 
-	// recreate the original road edge
-	var roadEdgeScene = GD.Load<PackedScene>(Path.RoadEdgeScene);
+        for (int i = ConnectedEdges.Count - 1; i >= 0; i--)
+        {
+            ConnectedEdges[i]?.QueueFree();
+        }
 
-	var edge = roadEdgeScene.Instantiate<RoadEdge>();
+        var roadEdgeScene = GD.Load<PackedScene>(Path.RoadEdgeScene);
+        var edge = roadEdgeScene.Instantiate<RoadEdge>();
+        LevelState.CurrentLevel.AddChild(edge);
+        edge.SetEndpoints(A, B);
 
-	LevelState.CurrentLevel.AddChild(edge);
+        QueueFree();
+    }
 
-	edge.SetEndpoints(A, B);
-
-	QueueFree();
-}
-
-	public override void _ExitTree()
-	{
-		LevelState.AllBusStops.Remove(this);
-		LevelState.AllRoadNodes.Remove(this);
-		LevelState.Budget -= Cost.BusStopRemoval;
-	}
+    public override void _ExitTree()
+    {
+        LevelState.AllBusStops.Remove(this);
+        LevelState.AllRoadNodes.Remove(this);
+        LevelState.Budget -= Cost.BusStopRemoval;
+    }
 
 
 }

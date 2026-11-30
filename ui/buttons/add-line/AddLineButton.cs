@@ -21,6 +21,16 @@ public partial class AddLineButton : TextureButton
 
     private void _on_pressed()
     {
+        // While editing a line, Add Line reconnects the sliced pieces of that same
+        // line instead of starting a second bus line.
+        if (ResumeDrawingInEdit())
+        {
+            _creatingNewLineLabel.Text = "● Click the end of a piece to reconnect it...";
+            _creatingNewLineLabel.Visible = true;
+            _endBusLineButton.Visible = true;
+            return;
+        }
+
         EditorState.ActiveTool = NewBusLine;
         _creatingNewLineLabel.Text = "● Select a starting stop...";
         _creatingNewLineLabel.Visible = true;
