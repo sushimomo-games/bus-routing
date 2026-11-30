@@ -203,6 +203,7 @@ public partial class LevelUI : Control
 		busStop.AddNeighbor(nodeB);
 
 		EditorState.History.LogEdit(new BusStopEdit(true, budgetBefore, projectedPoint, nodeA, nodeB, busStop));
+		SaveGame.SaveCurrentLevel();
 	}
 
 }

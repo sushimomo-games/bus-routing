@@ -115,7 +115,8 @@ public static class SaveGame
 			{
 				Id = nodeIds[stop],
 				X = localPosition.X,
-				Y = localPosition.Y
+				Y = localPosition.Y,
+				Upgrades = stop.PurchasedUpgrades.ToList()
 			});
 		}
 
@@ -191,6 +192,10 @@ public static class SaveGame
 			if (string.IsNullOrWhiteSpace(stop.Id) || !stop.Id.StartsWith("stop:", StringComparison.Ordinal)
 				|| !float.IsFinite(stop.X) || !float.IsFinite(stop.Y) || !nodeIds.Add(stop.Id))
 				return false;
+
+			if (stop.Upgrades.Count != stop.Upgrades.Distinct().Count()
+				|| stop.Upgrades.Any(upgrade => !Enum.IsDefined(typeof(BusStopUpgrade), upgrade)))
+				return false;
 		}
 
 		var edgeKeys = new HashSet<string>(StringComparer.Ordinal);
@@ -235,6 +240,7 @@ public static class SaveGame
 			stop.PersistentId = stopData.Id;
 			stop.Position = new Vector2(stopData.X, stopData.Y);
 			level.AddChild(stop);
+			stop.SetUpgrades(stopData.Upgrades);
 			nodes.Add(stopData.Id, stop);
 		}
 
@@ -333,7 +339,7 @@ foreach (BusStop stop in LevelState.AllBusStops.ToArray())
 {
 	GD.Print($"Deleting stop: {stop.Name}");
 
-	stop.DeleteAndRestoreRoad();
+	stop.DeleteAndRestoreRoad(chargeRemovalCost: false);
 
 	GD.Print($"Deleted stop: {stop.Name}");
 }
@@ -378,6 +384,7 @@ public sealed class BusStopSaveData
 	public string Id { get; set; } = string.Empty;
 	public float X { get; set; }
 	public float Y { get; set; }
+	public List<BusStopUpgrade> Upgrades { get; set; } = [];
 }
 
 public sealed class RoadEdgeSaveData

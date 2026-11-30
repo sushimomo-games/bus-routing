@@ -9,9 +9,20 @@ public partial class RedoButton : TextureButton
     private void _on_pressed()
     {
         if (BusLineEditor.BusLineInProgress != null)
+        {
+            if (!EditorState.DraftHistory.CanRedo) return;
             EditorState.DraftHistory.Redo();
-        else
+        }
+        else if (EditorState.History.CanRedo)
+        {
             EditorState.History.Redo();
+        }
+        else
+        {
+            return;
+        }
+
+        SaveGame.SaveCurrentLevel();
     }
 
     public override void _Process(double delta)

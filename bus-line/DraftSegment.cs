@@ -1,49 +1,49 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
 public partial class DraftSegment : Node2D
 {
-    public List<RoadNode> Nodes { get; private set; }
-    private BusLineVisual _visual; // Swap Line2D for BusLineVisual
+	public List<RoadNode> Nodes { get; private set; }
+	private BusLineVisual _visual; // Swap Line2D for BusLineVisual
 
-    public RoadNode FirstNode => Nodes.FirstOrDefault();
-    public RoadNode LastNode => Nodes.LastOrDefault();
+	public RoadNode FirstNode => Nodes.FirstOrDefault();
+	public RoadNode LastNode => Nodes.LastOrDefault();
 
-    public DraftSegment(RoadNode startNode, BusLine associatedBusLine)
-    {
-        Nodes = [startNode];
+	public DraftSegment(RoadNode startNode, BusLine associatedBusLine)
+	{
+		Nodes = [startNode];
 
-        _visual = new BusLineVisual(associatedBusLine);
+		_visual = new BusLineVisual(associatedBusLine);
 
-        AddChild(_visual);
-        UpdateVisuals();
-    }
+		AddChild(_visual);
+		UpdateVisuals();
+	}
 
-    private void UpdateVisuals()
-    {
-        _visual.UpdateVisualFromPath(Nodes);
-    }
+	private void UpdateVisuals()
+	{
+		_visual.UpdateVisualFromPath(Nodes);
+	}
 
-    public void Append(RoadNode node)
-    {
-        Nodes.Add(node);
-        UpdateVisuals();
-    }
+	public void Append(RoadNode node)
+	{
+		Nodes.Add(node);
+		UpdateVisuals();
+	}
 
-    public void Prepend(RoadNode node)
-    {
-        Nodes.Insert(0, node);
-        UpdateVisuals();
-    }
+	public void Prepend(RoadNode node)
+	{
+		Nodes.Insert(0, node);
+		UpdateVisuals();
+	}
 
-    /// <summary>
-    /// How far from a road, in pixels, a click still counts as hitting it.
-    /// </summary>
-    private const float SliceClickTolerance = 15f;
+	/// <summary>
+	/// How far from a road, in pixels, a click still counts as hitting it.
+	/// </summary>
+	private const float SliceClickTolerance = 15f;
 
-    /// <summary>
-    /// In slice mode, a left click on one of this segment's roads slices it.
+	/// <summary>
+	/// In slice mode, a left click on one of this segment's roads slices it.
     /// </summary>
     public override void _UnhandledInput(InputEvent @event)
     {

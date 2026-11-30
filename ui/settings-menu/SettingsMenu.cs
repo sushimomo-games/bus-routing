@@ -48,6 +48,7 @@ public partial class SettingsMenu : PanelContainer
 
 	private void _onExitGameButtonPressed()
 	{
+		SaveGame.SaveCurrentLevel();
 		GetTree().Quit();
 	}
 
@@ -73,7 +74,14 @@ public partial class SettingsMenu : PanelContainer
 
 	public void _onSaveButtonPressed()
 	{
-		GD.Print("Save clicked!");
+		if (SaveGame.SaveCurrentLevel())
+		{
+			GD.Print("Level saved.");
+		}
+		else
+		{
+			GD.PushError("Could not save the level.");
+		}
 	}
 
 	public void _onResetButtonPressed()

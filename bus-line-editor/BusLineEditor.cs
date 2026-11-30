@@ -202,6 +202,7 @@ public partial class BusLineEditor : Node
             RefreshAllBusLineVisuals();
 
             ResetState();
+            SaveGame.SaveCurrentLevel();
         }
     }
 
@@ -371,6 +372,7 @@ public partial class BusLineEditor : Node
         _busLineInProgress.QueueFree();
         _busLineInProgress = null;
         ResetState();
+        SaveGame.SaveCurrentLevel();
     }
 
     /// <summary>

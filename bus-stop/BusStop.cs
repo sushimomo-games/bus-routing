@@ -1,4 +1,4 @@
-﻿using Godot;
+using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -14,6 +14,7 @@ public partial class BusStop : RoadNode
 
     private bool _isHovered = false;
     private bool _isPersistent = false;
+    private bool _chargeRemovalCost = true;
 
     /// <summary>
     /// The upgrades that have been purchased for this bus stop.
@@ -105,7 +106,6 @@ public partial class BusStop : RoadNode
         EditorState.History.LogEdit(new BusStopUpgradeEdit(this, upgrade, budgetBefore));
         LevelState.UpdateAllHouseStatuses();
         UpgradesChanged?.Invoke();
-        SaveGame.SaveCurrentLevel();
         return UpgradePurchaseResult.Purchased;
     }
 
@@ -197,8 +197,10 @@ public partial class BusStop : RoadNode
         return houseCount;
     }
 
-    public void DeleteAndRestoreRoad()
+    public void DeleteAndRestoreRoad(bool chargeRemovalCost = true)
     {
+        _chargeRemovalCost = chargeRemovalCost;
+
         var A = Neighbors[0];
         var B = Neighbors[1];
 
@@ -225,7 +227,8 @@ public partial class BusStop : RoadNode
     {
         LevelState.AllBusStops.Remove(this);
         LevelState.AllRoadNodes.Remove(this);
-        LevelState.Budget -= Cost.BusStopRemoval;
+        if (_chargeRemovalCost)
+            LevelState.Budget -= Cost.BusStopRemoval;
     }
 
 

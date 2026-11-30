@@ -67,6 +67,9 @@ public partial class UpgradeTile : PanelContainer
         if (_stop == null) return;
 
         var result = _stop.TryPurchaseUpgrade(Upgrade);
+        if (result == UpgradePurchaseResult.Purchased)
+            SaveGame.SaveCurrentLevel();
+
         var name = BusStopUpgradeInfo.GetDisplayName(Upgrade).ToLower();
         switch (result)
         {

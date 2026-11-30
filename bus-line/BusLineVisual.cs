@@ -326,7 +326,7 @@ public partial class BusLineVisual : Node2D
 		 }
 	 }
  }*/
-	/// This is what makes the buslines actually clickable
+	/// This is what makes the buslines actually clickable 
 	public override void _UnhandledInput(InputEvent @event)
 	{
 		// DraftSegment handles clicks in slice mode.
@@ -346,7 +346,7 @@ public partial class BusLineVisual : Node2D
 						_line.Points[i],
 						_line.Points[i + 1]);
 
-				if (mousePos.DistanceTo(closest) < 10) /// This measures the distance between the segment of the bus lines and the user's mouse click.
+				if (mousePos.DistanceTo(closest) < 10) /// This measures the distance between the segment of the bus lines and the user's mouse click. 
                                                        /// if it is less than 10 pixels away then this function will send the information to the InformationPanel and update the information
                 {
                     GD.Print($"Clicked {_busLine.ColorName}");
