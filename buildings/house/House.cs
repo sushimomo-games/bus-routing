@@ -1,4 +1,4 @@
-﻿using Godot;
+using Godot;
 using Microsoft.CodeAnalysis.Text;
 using System;
 using System.Collections.Generic;

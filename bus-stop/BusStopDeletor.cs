@@ -1,4 +1,4 @@
-﻿using System.Threading;
+using System.Threading;
 using Godot;
 using static LevelState;
 using System.Linq;
