@@ -8,7 +8,7 @@ using static Path;
 using static BusLineCreationStep;
 
 public partial class BusLineEditor : Node
-{
+{ 
 	private static Line2D _mouseTrackingLine { get; set; }
 	public static Line2D MouseTrackingLine => _mouseTrackingLine;
 
