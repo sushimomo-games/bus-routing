@@ -12,54 +12,54 @@ using static EditorState;
 /// </summary>
 public partial class Level : Node2D
 {
-    public override void _Ready()
-    {
-        _ = new LevelState();
-        LevelState.CurrentLevel = this;
+	public override void _Ready()
+	{
+		_ = new LevelState();
+		LevelState.CurrentLevel = this;
 
-        DrawRoadEdges();
+		DrawRoadEdges();
 
-        Budget = Cost.InitialBudget;
-        History.Clear();
-        DraftHistory.Clear();
-    }
+		Budget = Cost.InitialBudget;
+		History.Clear();
+		DraftHistory.Clear();
+	}
 
-    public override void _Process(double delta)
-    {
-        if (CurrentBusLineCreationStep == AddingSubsequentStops
-         || CurrentBusLineCreationStep == ContinuingEdit)
-        {
-            DrawMouseTrackingLine(GetGlobalMousePosition());
-        }
-    }
+	public override void _Process(double delta)
+	{
+		if (CurrentBusLineCreationStep == AddingSubsequentStops
+		 || CurrentBusLineCreationStep == ContinuingEdit)
+		{
+			DrawMouseTrackingLine(GetGlobalMousePosition());
+		}
+	}
 
 
-    private void DrawRoadEdges()
-    {
-        var intersectionNodes = GetNode("IntersectionNodes").GetChildren();
-        if (intersectionNodes == null)
-        {
-            GD.PrintErr("No RoadNodes found. Check if RoadNodes Node exists.");
-            return;
-        }
+	private void DrawRoadEdges()
+	{
+		var intersectionNodes = GetNode("IntersectionNodes").GetChildren();
+		if (intersectionNodes == null)
+		{
+			GD.PrintErr("No RoadNodes found. Check if RoadNodes Node exists.");
+			return;
+		}
 
-        var roadEdgeScene = GD.Load<PackedScene>(Path.RoadEdgeScene);
+		var roadEdgeScene = GD.Load<PackedScene>(Path.RoadEdgeScene);
 
-        foreach (Node node in intersectionNodes)
-        {
-            if (node is IntersectionNode intersectionNode)
-            {
-                foreach (IntersectionNode neighbor in intersectionNode.Neighbors)
-                {
-                    if (intersectionNode.GetInstanceId() < neighbor.GetInstanceId()) // Only draw edge once per pair (avoid duplicates)
-                    {
-                        var edge = roadEdgeScene.Instantiate<RoadEdge>();
-                        AddChild(edge);
-                        edge.SetEndpoints(intersectionNode, neighbor);
-                    }
-                }
-            }
-        }
-    }
+		foreach (Node node in intersectionNodes)
+		{
+			if (node is IntersectionNode intersectionNode)
+			{
+				foreach (IntersectionNode neighbor in intersectionNode.Neighbors)
+				{
+					if (intersectionNode.GetInstanceId() < neighbor.GetInstanceId()) // Only draw edge once per pair (avoid duplicates)
+					{
+						var edge = roadEdgeScene.Instantiate<RoadEdge>();
+						AddChild(edge);
+						edge.SetEndpoints(intersectionNode, neighbor);
+					}
+				}
+			}
+		}
+	}
 
 }
