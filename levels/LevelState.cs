@@ -32,6 +32,8 @@ public static List<Node> AllBusStops { get; set; } = [];
 public static List<RoadNode> AllRoadNodes { get; set; } = [];
 public static List<RoadEdge> AllRoadEdges { get; set; } = [];
 public static event Action<uint> OnBudgetChanged;
+public static event Action<uint> OnDayChanged;
+
 private static uint _budget;
 public static uint Budget
 {
@@ -189,12 +191,15 @@ public static void EndDay()
 	foreach (var line in AllBusLines)
 		total += (uint)line.CalculateRevenue((int)_currentDay);
 
-	Budget += total;
+		Budget += total;
 	GD.Print($"Day {_currentDay}: {AllBusLines.Count} lines, revenue ${total}, budget now ${Budget}");
 
 	_currentDay++;
+	OnDayChanged?.Invoke(_currentDay);
 	_dayTime = 0f;
 	OnDayTimeChanged?.Invoke(_dayTime);
+
+	
 }
 	/// <summary>
 	/// Advances the day clock. Call once per frame; ends the day at the cap.

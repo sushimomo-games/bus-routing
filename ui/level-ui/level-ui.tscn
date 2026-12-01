@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3 uid="uid://dc2wfu8lyap4i"]
+[gd_scene load_steps=23 format=3 uid="uid://dc2wfu8lyap4i"]
 
 [ext_resource type="Script" uid="uid://cuau4qy5dcr7l" path="res://ui/level-ui/LevelUI.cs" id="1_1jth6"]
 [ext_resource type="PackedScene" uid="uid://dkglf58b8n1vu" path="res://ui/buttons/add-stops/add-stop.tscn" id="2_2q8no"]
@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://be8cl7jr4j0gc" path="res://ui/buttons/redo-button.tscn" id="10_gwjw8"]
 [ext_resource type="PackedScene" uid="uid://boeq5c2p8isiw" path="res://ui/buttons/slice-button.tscn" id="11_hn6xl"]
 [ext_resource type="PackedScene" uid="uid://jofckxx88jrf" path="res://ui/settings-menu/settings-menu.tscn" id="12_settings"]
+[ext_resource type="Script" uid="uid://cvgeh7lhvvrjn" path="res://ui/level-ui/DayCounter.cs" id="13_c0jjb"]
 [ext_resource type="Script" uid="uid://dx5nvnrvtakl0" path="res://levels/DayClockUI.cs" id="13_r226m"]
 [ext_resource type="PackedScene" path="res://ui/level-ui/upgrade-tile/upgrade-tile.tscn" id="13_tile"]
 [ext_resource type="Script" uid="uid://c4ufugavr6gi7" path="res://ui/level-ui/SatisfactionProgressBar.cs" id="14_36y1v"]
@@ -216,6 +217,11 @@ offset_right = 265.0
 offset_bottom = 40.0
 theme_override_constants/separation = 10
 
+[node name="DayCounter" type="Label" parent="HBoxContainer2"]
+layout_mode = 2
+text = "Day: "
+script = ExtResource("13_c0jjb")
+
 [node name="DayClock" type="Control" parent="HBoxContainer2" node_paths=PackedStringArray("Hand", "ClockFace")]
 custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
@@ -229,13 +235,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -32.0
-offset_top = -32.0
-offset_right = 32.0
-offset_bottom = 32.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("14_41fjy")
+expand_mode = 3
 
 [node name="Hand" type="Node2D" parent="HBoxContainer2/DayClock/ClockFace"]
 
