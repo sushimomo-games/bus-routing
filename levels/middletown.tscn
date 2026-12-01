@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3 uid="uid://c8x7p2l5nak1"]
+[gd_scene load_steps=11 format=3 uid="uid://c8x7p2l5nak1"]
 
 [ext_resource type="Script" uid="uid://c1omwi6nrcts5" path="res://levels/Level.cs" id="1_8iv2f"]
 [ext_resource type="Script" uid="uid://dcew74obwshpi" path="res://camera/Camera.cs" id="2_4kxre"]
@@ -8,9 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://cwiepcsny2a7m" path="res://buildings/house/house.tscn" id="8_yuoj6"]
 [ext_resource type="PackedScene" uid="uid://7sg83f1kmn6m" path="res://buildings/destination/destination.tscn" id="9_0cyv3"]
 [ext_resource type="Texture2D" uid="uid://c4tx6cege7xq5" path="res://assets/gradient.tres" id="9_cbuuc"]
-[ext_resource type="Script" uid="uid://dwxakh2l0xjes" path="res://levels/DayTimer.cs" id="10_m0wnc"]
 [ext_resource type="Shader" uid="uid://5v7q2g6jpyk8" path="res://shaders/shadow-shader.gdshader" id="10_yuoj6"]
-[ext_resource type="Script" uid="uid://dx5nvnrvtakl0" path="res://levels/DayClockUI.cs" id="11_m0wnc"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_8iv2f"]
 shader = ExtResource("10_yuoj6")
@@ -289,6 +287,8 @@ metadata/_edit_lock_ = true
 
 [node name="LevelUI" parent="CanvasLayer" instance=ExtResource("8_8iv2f")]
 metadata/_edit_lock_ = true
+
+[node name="Node" type="Node" parent="CanvasLayer"]
 
 [node name="Houses" type="Node" parent="."]
 
@@ -1425,26 +1425,3 @@ visible = false
 position = Vector2(567, 283)
 texture = ExtResource("8_wyvd5")
 metadata/_edit_lock_ = true
-
-[node name="DayTimer" type="Node" parent="."]
-script = ExtResource("10_m0wnc")
-
-[node name="DayClock" type="Control" parent="DayTimer" node_paths=PackedStringArray("Hand", "ClockFace")]
-layout_mode = 3
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
-script = ExtResource("11_m0wnc")
-Hand = NodePath("ClockFace/Hand")
-ClockFace = NodePath("ClockFace")
-
-[node name="ClockFace" type="ColorRect" parent="DayTimer/DayClock"]
-custom_minimum_size = Vector2(64, 64)
-layout_mode = 0
-offset_right = 40.0
-offset_bottom = 40.0
-color = Color(0.49532348, 0.060731992, 0.17476913, 1)
-
-[node name="Hand" type="Node2D" parent="DayTimer/DayClock/ClockFace"]
-
-[node name="Sprite2D" type="Sprite2D" parent="DayTimer/DayClock/ClockFace/Hand"]

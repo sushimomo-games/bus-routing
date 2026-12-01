@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3 uid="uid://dc2wfu8lyap4i"]
+[gd_scene load_steps=22 format=3 uid="uid://dc2wfu8lyap4i"]
 
 [ext_resource type="Script" uid="uid://cuau4qy5dcr7l" path="res://ui/level-ui/LevelUI.cs" id="1_1jth6"]
 [ext_resource type="PackedScene" uid="uid://dkglf58b8n1vu" path="res://ui/buttons/add-stops/add-stop.tscn" id="2_2q8no"]
@@ -12,8 +12,11 @@
 [ext_resource type="PackedScene" uid="uid://be8cl7jr4j0gc" path="res://ui/buttons/redo-button.tscn" id="10_gwjw8"]
 [ext_resource type="PackedScene" uid="uid://boeq5c2p8isiw" path="res://ui/buttons/slice-button.tscn" id="11_hn6xl"]
 [ext_resource type="PackedScene" uid="uid://jofckxx88jrf" path="res://ui/settings-menu/settings-menu.tscn" id="12_settings"]
+[ext_resource type="Script" uid="uid://dx5nvnrvtakl0" path="res://levels/DayClockUI.cs" id="13_r226m"]
 [ext_resource type="PackedScene" path="res://ui/level-ui/upgrade-tile/upgrade-tile.tscn" id="13_tile"]
 [ext_resource type="Script" uid="uid://c4ufugavr6gi7" path="res://ui/level-ui/SatisfactionProgressBar.cs" id="14_36y1v"]
+[ext_resource type="Texture2D" uid="uid://ckneaxqxvrrsq" path="res://assets/circle.png" id="14_41fjy"]
+[ext_resource type="Script" uid="uid://dwxakh2l0xjes" path="res://levels/DayTimer.cs" id="17_hdxhb"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v72kp"]
 content_margin_left = 2.0
@@ -203,6 +206,8 @@ size_flags_horizontal = 3
 size_flags_vertical = 4
 
 [node name="SettingsMenu" parent="." instance=ExtResource("12_settings")]
+layout_mode = 0
+anchors_preset = 0
 
 [node name="HBoxContainer2" type="HBoxContainer" parent="."]
 layout_mode = 0
@@ -210,6 +215,31 @@ offset_left = 15.0
 offset_right = 265.0
 offset_bottom = 40.0
 theme_override_constants/separation = 10
+
+[node name="DayClock" type="Control" parent="HBoxContainer2" node_paths=PackedStringArray("Hand", "ClockFace")]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+script = ExtResource("13_r226m")
+Hand = NodePath("ClockFace/Hand")
+ClockFace = NodePath("ClockFace")
+
+[node name="ClockFace" type="TextureRect" parent="HBoxContainer2/DayClock"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -32.0
+offset_top = -32.0
+offset_right = 32.0
+offset_bottom = 32.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("14_41fjy")
+
+[node name="Hand" type="Node2D" parent="HBoxContainer2/DayClock/ClockFace"]
+
+[node name="Sprite2D" type="Sprite2D" parent="HBoxContainer2/DayClock/ClockFace/Hand"]
 
 [node name="BudgetLabel" type="Label" parent="HBoxContainer2"]
 modulate = Color(0.11858138, 0.11858138, 0.11858138, 1)
@@ -227,5 +257,8 @@ custom_minimum_size = Vector2(100, 20)
 layout_mode = 2
 size_flags_vertical = 4
 script = ExtResource("14_36y1v")
+
+[node name="DayTimer" type="Node" parent="."]
+script = ExtResource("17_hdxhb")
 
 [connection signal="pressed" from="EndBusLineButton" to="EndBusLineButton" method="_on_pressed"]

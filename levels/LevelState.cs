@@ -188,9 +188,13 @@ public static void EndDay()
 	uint total = 0;
 	foreach (var line in AllBusLines)
 		total += (uint)line.CalculateRevenue((int)_currentDay);
+
+	Budget += total;
 	GD.Print($"Day {_currentDay}: {AllBusLines.Count} lines, revenue ${total}, budget now ${Budget}");
-	Budget += total;   // or Budget += total, depending on the client's answer
+
 	_currentDay++;
+	_dayTime = 0f;
+	OnDayTimeChanged?.Invoke(_dayTime);
 }
 	/// <summary>
 	/// Advances the day clock. Call once per frame; ends the day at the cap.

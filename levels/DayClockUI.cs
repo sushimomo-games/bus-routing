@@ -8,7 +8,7 @@ public partial class DayClockUI : Control
 
 {
 	[Export] public Node2D Hand;
-	[Export] public ColorRect ClockFace;
+	[Export] public TextureRect ClockFace;
 	[Export] public Color NormalColor = Colors.White;
 	[Export] public Color WarningColor = Colors.Red;
 
