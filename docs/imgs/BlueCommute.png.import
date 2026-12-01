@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://4y1gh85yufef"
-path="res://.godot/imported/BlueCommute.png-ecac24e69aa2690f0bcdacf9a055ec82.ctex"
+path="res://.godot/imported/BlueCommute.png-9bee23993491726f8f27bf2ff0e298bb.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://docs/features/BlueCommute.png"
-dest_files=["res://.godot/imported/BlueCommute.png-ecac24e69aa2690f0bcdacf9a055ec82.ctex"]
+source_file="res://docs/imgs/BlueCommute.png"
+dest_files=["res://.godot/imported/BlueCommute.png-9bee23993491726f8f27bf2ff0e298bb.ctex"]
 
 [params]
 
