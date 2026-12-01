@@ -201,6 +201,7 @@ public partial class BusStop : RoadNode
 		LevelState.AllBusStops.Remove(this);
 		LevelState.AllRoadNodes.Remove(this);
 		LevelState.Budget -= Cost.BusStopRemoval;
+		LevelState.RecordSpending(Cost.BusStopRemoval);
 	}
 
 

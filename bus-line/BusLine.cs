@@ -55,7 +55,7 @@ public int CalculateRevenue(int day)
 		if (DeterministicRoll.Roll(house.ID, day) < p)
 			passengers++;
 	}
-	GD.Print($"Line {ID}: {GetServedHouses().Count} houses, {passengers} pax, fare {Fare}, probs: {string.Join(",", GetServedHouses().Select(h => h.BusUsageProbability))}");
+	
 
 	LastDayPassengers = passengers;
 	LastDayRevenue = passengers * Fare;

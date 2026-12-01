@@ -44,6 +44,15 @@ public static uint Budget
 		OnBudgetChanged?.Invoke(_budget);
 	}
 }
+	public static uint StartOfDayBudget { get; private set; }
+	public static uint SpentToday { get; private set; }
+	public static uint EarnedToday { get; private set; }
+	public static void RecordSpending(uint amount) => SpentToday += amount;
+	public static void BeginDay()
+{
+	StartOfDayBudget = Budget;
+	SpentToday = 0;
+}
 private static uint _currentDay = 1;
 
 public static uint CurrentDay => _currentDay;
@@ -185,21 +194,20 @@ public static bool BusLineContainsSegment(BusLine busLine, RoadNode nodeA, RoadN
 /// </summary>
 public static void EndDay()
 {
-	UpdateAllHouseStatuses();   // refresh probabilities before rolling
+	UpdateAllHouseStatuses();
 
 	uint total = 0;
 	foreach (var line in AllBusLines)
 		total += (uint)line.CalculateRevenue((int)_currentDay);
 
-		Budget += total;
-	GD.Print($"Day {_currentDay}: {AllBusLines.Count} lines, revenue ${total}, budget now ${Budget}");
+	EarnedToday = total;
+	Budget += total;
+	
 
 	_currentDay++;
 	OnDayChanged?.Invoke(_currentDay);
 	_dayTime = 0f;
 	OnDayTimeChanged?.Invoke(_dayTime);
-
-	
 }
 	/// <summary>
 	/// Advances the day clock. Call once per frame; ends the day at the cap.
@@ -209,7 +217,7 @@ public static void EndDay()
 		if (_dayTime >= DayLengthSeconds) return;
 
 		_dayTime += delta;
-		GD.Print($"tick {_dayTime:F1}");
+		
 		OnDayTimeChanged?.Invoke(_dayTime);
 
 		if (_dayTime >= DayLengthSeconds)

@@ -1,6 +1,6 @@
 using Godot;
 
-public partial class DayLabel : Label
+public partial class DayCounter : Label
 {
 	public override void _Ready()
 	{

@@ -59,6 +59,13 @@ public override void _Process(double delta)
 		UpdateHighlightedBusStops();
 	}
 }
+public void OnEndDayPressed()
+	{
+		GD.Print("End Day pressed");
+		LevelState.EndDay();
+		GD.Print($"started {LevelState.StartOfDayBudget}, spent {LevelState.SpentToday}, earned {LevelState.EarnedToday}, budget {LevelState.Budget}");
+		///GetTree().ChangeSceneToFile("res://ui/level-ui/EndOfDay.tscn");
+	}
 public override void _UnhandledInput(InputEvent @event)
 	{
 		if (@event is InputEventMouseButton mouse && mouse.Pressed && mouse.ButtonIndex == MouseButton.Left)
@@ -186,6 +193,7 @@ private void CreateBusStopOnEdge(RoadEdge roadEdge, BusStop busStop)
 	var budgetBefore = Budget;
 
 	Budget -= Cost.BusStopPlacement;
+	LevelState.RecordSpending(Cost.BusStopPlacement);
 
 	Vector2 p1 = roadEdge.NodeA.GlobalPosition;
 	Vector2 p2 = roadEdge.NodeB.GlobalPosition;
