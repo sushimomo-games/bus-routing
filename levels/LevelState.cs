@@ -58,9 +58,21 @@ public partial class LevelState : Node
     }
 
     /// <summary>
+    /// Reserves a color for a restored or redone line.
+    /// </summary>
+    public static void ReserveBusLineColor(KeyValuePair<string, Color> colorInfo)
+    {
+        _availableColors.Remove(colorInfo);
+    }
+
+    public static void ResetAvailableColors()
+    {
+        _availableColors = new List<KeyValuePair<string, Color>>(BusLineColors.ColorList);
+    }
+
+    /// <summary>
     /// Returns a route color back to the pool of available colors.
-    /// Call this when a route is deleted. The color goes to the front of the pool,
-    /// so the next new route reuses it and undoing a bus line brings back the same color.
+    /// Call this when a route is deleted.
     /// </summary>
     public static void ReturnBusLineColor(KeyValuePair<string, Color> colorInfo)
     {
@@ -68,16 +80,7 @@ public partial class LevelState : Node
         {
             return;
         }
-        _availableColors.Insert(0, colorInfo);
-    }
-
-    /// <summary>
-    /// Removes a specific route color from the pool of available colors.
-    /// Call this when a previously deleted route is restored (e.g. undo).
-    /// </summary>
-    public static void ReserveBusLineColor(KeyValuePair<string, Color> colorInfo)
-    {
-        _availableColors.Remove(colorInfo);
+        _availableColors.Add(colorInfo);
     }
 
     /// <summary>

@@ -59,6 +59,27 @@ public partial class BusLine : Node
         AddChild(Visual);
     }
 
+    /// <summary>
+    /// Creates a line from persisted values without consuming a palette color.
+    /// </summary>
+    public BusLine(uint id, string colorName, Color color)
+    {
+        ID = id;
+        ColorName = colorName;
+        Color = color;
+        if (id >= _nextID && id < uint.MaxValue)
+            _nextID = id + 1;
+
+        Visual = new BusLineVisual(this);
+        AddChild(Visual);
+    }
+
+    internal static void EnsureNextId(uint nextId)
+    {
+        if (nextId > _nextID)
+            _nextID = nextId;
+    }
+
     public void SetPath(List<RoadNode> newPath)
     {
         Path = newPath.Where(n => n != null && GodotObject.IsInstanceValid(n)).ToList();

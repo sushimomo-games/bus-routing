@@ -310,21 +310,21 @@ public partial class BusLineVisual : Node2D
     }
     /* public override void _UnhandledInput(InputEvent @event)
  {
-     if (@event is InputEventMouseButton mouse &&
-         mouse.Pressed &&
-         mouse.ButtonIndex == MouseButton.Left)
-     {
-         Vector2 mousePos = GetGlobalMousePosition();
+	 if (@event is InputEventMouseButton mouse &&
+		 mouse.Pressed &&
+		 mouse.ButtonIndex == MouseButton.Left)
+	 {
+		 Vector2 mousePos = GetGlobalMousePosition();
 
-         foreach (Vector2 point in _line.Points)
-         {
-             if (mousePos.DistanceTo(point) < 15)
-             {
-                 GD.Print($"Bus line {_busLine.ColorName} clicked!");
-                 break;
-             }
-         }
-     }
+		 foreach (Vector2 point in _line.Points)
+		 {
+			 if (mousePos.DistanceTo(point) < 15)
+			 {
+				 GD.Print($"Bus line {_busLine.ColorName} clicked!");
+				 break;
+			 }
+		 }
+	 }
  }*/
     /// This is what makes the buslines actually clickable 
     public override void _UnhandledInput(InputEvent @event)

@@ -14,6 +14,7 @@ public partial class BusStop : RoadNode
 
     private bool _isHovered = false;
     private bool _isPersistent = false;
+    private bool _chargeRemovalCost = true;
 
     /// <summary>
     /// The upgrades that have been purchased for this bus stop.
@@ -196,11 +197,38 @@ public partial class BusStop : RoadNode
         return houseCount;
     }
 
+    public void DeleteAndRestoreRoad(bool chargeRemovalCost = true)
+    {
+        _chargeRemovalCost = chargeRemovalCost;
+
+        var A = Neighbors[0];
+        var B = Neighbors[1];
+
+        A.AddNeighbor(B);
+        B.AddNeighbor(A);
+
+        A.RemoveNeighbor(this);
+        B.RemoveNeighbor(this);
+
+        for (int i = ConnectedEdges.Count - 1; i >= 0; i--)
+        {
+            ConnectedEdges[i]?.QueueFree();
+        }
+
+        var roadEdgeScene = GD.Load<PackedScene>(Path.RoadEdgeScene);
+        var edge = roadEdgeScene.Instantiate<RoadEdge>();
+        LevelState.CurrentLevel.AddChild(edge);
+        edge.SetEndpoints(A, B);
+
+        QueueFree();
+    }
+
     public override void _ExitTree()
     {
         LevelState.AllBusStops.Remove(this);
         LevelState.AllRoadNodes.Remove(this);
-        LevelState.Budget -= Cost.BusStopRemoval;
+        if (_chargeRemovalCost)
+            LevelState.Budget -= Cost.BusStopRemoval;
     }
 
 
