@@ -56,12 +56,12 @@ public partial class BusLineEditor : Node
     }
 
     /// <summary>
-    /// Draws a line that follows the user's cursor, providing visual feedback
-    /// during the bus line creation process. This method is called every
-    /// frame while the user is actively creating a bus line, allowing them to
-    /// see where the next segment will be drawn as they move the mouse.
-    /// <param name="mousePosition">The current position of the mouse in the game world.</param>
-    public static void DrawMouseTrackingLine(Vector2 mousePosition)
+	/// Draws a line that follows the user's cursor, providing visual feedback
+	/// during the bus line creation process. This method is called every
+	/// frame while the user is actively creating a bus line, allowing them to
+	/// see where the next segment will be drawn as they move the mouse.
+	/// <param name="mousePosition">The current position of the mouse in the game world.</param>
+	public static void DrawMouseTrackingLine(Vector2 mousePosition)
     {
         if (CurrentBusLineCreationStep != AddingSubsequentStops && CurrentBusLineCreationStep != ContinuingEdit)
             return;
@@ -561,22 +561,22 @@ public partial class BusLineEditor : Node
 
     /// <summary>
     /// Replaces the current draft segments with ones rebuilt from a snapshot,
-    /// then repairs the editor's cursor state so drawing can continue.
-    /// </summary>
-    /// <param name="snapshot">
-    /// The segments to restore, one list of road nodes per segment, as produced
-    /// by <see cref="LineEdit.Snapshot"/>. Empty lists are skipped.
-    /// </param>
-    /// <remarks>
-    /// Frees every existing draft segment and the mouse tracking line, then
-    /// creates new <see cref="DraftSegment"/> instances as children of the bus
-    /// line in progress. The last restored segment becomes the active segment,
-    /// editing direction is reset to the end of the segment, and the creation
-    /// step is set to <c>PausedCreation</c> unless slice mode is on. No mouse
-    /// tracking line is started, so nothing follows the cursor until the user
-    /// clicks a segment endpoint.
-    /// </remarks>
-    public static void RestoreSegments(List<List<RoadNode>> snapshot)
+	/// then repairs the editor's cursor state so drawing can continue.
+	/// </summary>
+	/// <param name="snapshot">
+	/// The segments to restore, one list of road nodes per segment, as produced
+	/// by <see cref="LineEdit.Snapshot"/>. Empty lists are skipped.
+	/// </param>
+	/// <remarks>
+	/// Frees every existing draft segment and the mouse tracking line, then
+	/// creates new <see cref="DraftSegment"/> instances as children of the bus
+	/// line in progress. The last restored segment becomes the active segment,
+	/// editing direction is reset to the end of the segment, and the creation
+	/// step is set to <c>PausedCreation</c> unless slice mode is on. No mouse
+	/// tracking line is started, so nothing follows the cursor until the user
+	/// clicks a segment endpoint.
+	/// </remarks>
+	public static void RestoreSegments(List<List<RoadNode>> snapshot)
     {
         if (_busLineInProgress == null) return;
 

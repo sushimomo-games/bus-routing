@@ -235,6 +235,7 @@ public partial class InformationPanel : Control
         _hideUpgrades();
 
         TitleLabel.Text = house.BuildingColor + " House";
+        TitleLabel.Modulate = Color.FromString(house.BuildingColor, Colors.White);
         InfoText.Text = house.GetDisplayInfo();
     }
 
