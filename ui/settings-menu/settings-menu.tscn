@@ -1,9 +1,21 @@
-[gd_scene load_steps=3 format=3 uid="uid://jofckxx88jrf"]
+[gd_scene load_steps=5 format=3 uid="uid://jofckxx88jrf"]
 
 [ext_resource type="Script" uid="uid://c8a3fyhw73emf" path="res://ui/settings-menu/SettingsMenu.cs" id="1_settings"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_settings"]
 bg_color = Color(0.5689727, 0.56897277, 0.56897265, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_unfilled"]
+content_margin_top = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.2, 0.2, 0.2, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_filled"]
+bg_color = Color(1, 1, 1, 1)
 
 [node name="SettingsMenu" type="PanelContainer"]
 process_mode = 3
@@ -45,6 +57,9 @@ horizontal_alignment = 1
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 4
+theme_override_styles/slider = SubResource("StyleBoxFlat_unfilled")
+theme_override_styles/grabber_area = SubResource("StyleBoxFlat_filled")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_filled")
 value = 50.0
 
 [node name="SaveButton" type="Button" parent="SettingsVBox"]
