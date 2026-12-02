@@ -24,6 +24,11 @@ public partial class Level : Node2D
         Budget = Cost.InitialBudget;
         SaveGame.LoadCurrentLevel(this);
 
+        DayState.BeginDay(this);
+        DayClock dayClock = GetNode<DayClock>("CanvasLayer/LevelUI/HBoxContainer2/DayClock");
+        dayClock.UpdateDayLabel();
+        dayClock.DayEndRequested += FinishDay;
+
         var autoSaveTimer = new Timer
         {
             WaitTime = AutoSaveIntervalSeconds,
@@ -41,11 +46,42 @@ public partial class Level : Node2D
 
     public override void _Process(double delta)
     {
+        if (DayState.AdvanceTime(delta))
+            FinishDay();
+
         if (CurrentBusLineCreationStep == AddingSubsequentStops
          || CurrentBusLineCreationStep == ContinuingEdit)
         {
             DrawMouseTrackingLine(GetGlobalMousePosition());
         }
+    }
+
+    private void FinishDay()
+    {
+        if (!DayState.IsDayActive)
+            return;
+
+        DayState.CompleteDay();
+        if (!SaveGame.SaveCurrentLevel())
+            GD.PushError("Could not save the level at the end of the day.");
+
+        Error changeError = GetTree().ChangeSceneToFile(Path.EndOfDayScene);
+        if (changeError != Error.Ok)
+            GD.PushError($"Could not open the end-of-day scene: {changeError}");
+    }
+
+    public override void _ExitTree()
+    {
+        LevelState.AllBusLines.Clear();
+        LevelState.AllHouses.Clear();
+        LevelState.AllDestinations.Clear();
+        LevelState.AllBusStops.Clear();
+        LevelState.AllRoadNodes.Clear();
+        LevelState.AllRoadEdges.Clear();
+        LevelState.ResetAvailableColors();
+        LevelState.CurrentLevel = null;
+        LevelState.LevelUI = null;
+        LevelState.InformationPanel = null;
     }
 
     public async void RefreshDerivedStateAfterLoad()

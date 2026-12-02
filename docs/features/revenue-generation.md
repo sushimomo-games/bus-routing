@@ -1,7 +1,7 @@
 ## Description
-Bus lines generate revenue for the player. Revenue accrues while the day is in progress based on how well each line serves the city, and is paid out to the player at the end of the day. Revenue earned in one day becomes the money the player starts the next day with.
+Bus lines are intended to generate revenue for the player, paid out at the end of the day. Revenue earned in one day becomes the money the player starts the next day with. Fare and passenger revenue are not implemented yet, so the current end-of-day payout is $0.
 
-Revenue is calculated per line, so the player can see which lines are profitable and which aren’t.
+Planned revenue is calculated per line, so the player can see which lines are profitable and which aren’t.
 ## Purpose
 - Give the player a reason to build and maintain bus lines
 - Create an economy loop: build lines, earn money, expand
