@@ -173,9 +173,9 @@ public partial class House : Building
     /// <summary>
     /// Allows for the user to click on houses. Once a house is clicked, its itinerary
     /// will be displayed in the information panel, its outline will change so as to
-    /// indicate that it's been clicked, and its route (if valid) will be highlighted
-    /// </summary>
-    private void _on_house_clicked(
+	/// indicate that it's been clicked, and its route (if valid) will be highlighted
+	/// </summary>
+	private void _on_house_clicked(
         Node viewport,
         InputEvent @event,
         long shapeIdx)

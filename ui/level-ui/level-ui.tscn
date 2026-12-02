@@ -223,8 +223,7 @@ layout_mode = 2
 text = "Reset"
 
 [node name="SettingsMenu" parent="." instance=ExtResource("12_settings")]
-
-[connection signal="item_selected" from="BusLinesListContainer/BusLineList" to="BusLinesListContainer/BusLineList" method="_on_item_selected"]
+layout_mode = 1
 
 [node name="HBoxContainer2" type="HBoxContainer" parent="."]
 layout_mode = 0
@@ -259,5 +258,6 @@ layout_mode = 2
 size_flags_vertical = 4
 script = ExtResource("14_36y1v")
 
+[connection signal="item_selected" from="BusLinesListContainer/BusLineList" to="BusLinesListContainer/BusLineList" method="_on_item_selected"]
 [connection signal="pressed" from="EndBusLineButton" to="EndBusLineButton" method="_on_pressed"]
 [connection signal="pressed" from="HBoxContainer/ResetButton" to="." method="_on_reset_button_pressed"]
