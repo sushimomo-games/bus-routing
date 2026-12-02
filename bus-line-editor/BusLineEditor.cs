@@ -9,36 +9,36 @@ using static BusLineCreationStep;
 
 public partial class BusLineEditor : Node
 {
-	private static Line2D _mouseTrackingLine { get; set; }
-	public static Line2D MouseTrackingLine => _mouseTrackingLine;
+    private static Line2D _mouseTrackingLine { get; set; }
+    public static Line2D MouseTrackingLine => _mouseTrackingLine;
 
-	/// <summary>
-	/// The bus line that is currently being created or edited.
-	/// </summary>
-	private static BusLine _busLineInProgress;
-	public static BusLine BusLineInProgress => _busLineInProgress;
+    /// <summary>
+    /// The bus line that is currently being created or edited.
+    /// </summary>
+    private static BusLine _busLineInProgress;
+    public static BusLine BusLineInProgress => _busLineInProgress;
 
-	/// <summary>
-	/// Tracks which disjointed segment the user is actively drawing from.
-	/// </summary>
-	private static DraftSegment _activeSegment;
+    /// <summary>
+    /// Tracks which disjointed segment the user is actively drawing from.
+    /// </summary>
+    private static DraftSegment _activeSegment;
 
-	/// <summary>
-	/// Tracks all the (disjointed) segments that make up the bus line currently
-	/// being created or edited. Each segment is a temporary representation of
-	/// a portion of the bus line, allowing for flexible editing and
-	/// visualization before finalizing the route.
-	/// </summary>
-	public static List<DraftSegment> DraftLineSegments { get; set; } = [];
-	private static bool _isEditingFromStart;
-	public static bool IsEditingFromStart => _isEditingFromStart;
-	private static Label _creatingNewLineLabel;
+    /// <summary>
+    /// Tracks all the (disjointed) segments that make up the bus line currently
+    /// being created or edited. Each segment is a temporary representation of
+    /// a portion of the bus line, allowing for flexible editing and
+    /// visualization before finalizing the route.
+    /// </summary>
+    public static List<DraftSegment> DraftLineSegments { get; set; } = [];
+    private static bool _isEditingFromStart;
+    public static bool IsEditingFromStart => _isEditingFromStart;
+    private static Label _creatingNewLineLabel;
 
-	public static bool IsInEditingMode { get; private set; }
+    public static bool IsInEditingMode { get; private set; }
 
-	/// <summary>
-	/// The finished line being edited. Its visual is hidden during the edit, so it
-	/// doesn't show through where the draft has been sliced.
+    /// <summary>
+    /// The finished line being edited. Its visual is hidden during the edit, so it
+    /// doesn't show through where the draft has been sliced.
     /// </summary>
     private static BusLine _editedBusLine;
 
@@ -62,154 +62,154 @@ public partial class BusLineEditor : Node
 	/// see where the next segment will be drawn as they move the mouse.
 	/// <param name="mousePosition">The current position of the mouse in the game world.</param>
 	public static void DrawMouseTrackingLine(Vector2 mousePosition)
-	{
-		if (CurrentBusLineCreationStep != AddingSubsequentStops && CurrentBusLineCreationStep != ContinuingEdit)
-			return;
+    {
+        if (CurrentBusLineCreationStep != AddingSubsequentStops && CurrentBusLineCreationStep != ContinuingEdit)
+            return;
 
-		if (MouseTrackingLine == null || _activeSegment == null)
-			return;
+        if (MouseTrackingLine == null || _activeSegment == null)
+            return;
 
-		var activeNode = _isEditingFromStart ? _activeSegment.FirstNode : _activeSegment.LastNode;
+        var activeNode = _isEditingFromStart ? _activeSegment.FirstNode : _activeSegment.LastNode;
 
-		Color targetColor = _busLineInProgress.Color;
+        Color targetColor = _busLineInProgress.Color;
 
-		if (HoveredNode != null && HoveredNode != activeNode)
-		{
-			if (DraftLineSegments.DoesEdgeExistBetween(activeNode, HoveredNode) || !activeNode.Neighbors.Contains(HoveredNode))
-			{
-				targetColor = new Color(1.0f, 0.0f, 0.0f, 0.5f);
-			}
-		}
+        if (HoveredNode != null && HoveredNode != activeNode)
+        {
+            if (DraftLineSegments.DoesEdgeExistBetween(activeNode, HoveredNode) || !activeNode.Neighbors.Contains(HoveredNode))
+            {
+                targetColor = new Color(1.0f, 0.0f, 0.0f, 0.5f);
+            }
+        }
 
-		MouseTrackingLine.DefaultColor = targetColor;
+        MouseTrackingLine.DefaultColor = targetColor;
 
-		if (MouseTrackingLine.GetPointCount() < 2)
-			MouseTrackingLine.AddPoint(mousePosition);
-		else
-			MouseTrackingLine.SetPointPosition(MouseTrackingLine.GetPointCount() - 1, mousePosition);
-	}
+        if (MouseTrackingLine.GetPointCount() < 2)
+            MouseTrackingLine.AddPoint(mousePosition);
+        else
+            MouseTrackingLine.SetPointPosition(MouseTrackingLine.GetPointCount() - 1, mousePosition);
+    }
 
-	/// <summary>
-	/// Starts a new draft segment for the bus line creation process,
-	/// beginning at the specified start node.This method is called when the
-	/// user clicks on a road node.
-	/// </summary>
-	/// <param name="startNode">Node to begin the segment at</param>
-	public static void StartNewSegment(RoadNode startNode)
-	{
-		if (startNode == null || _busLineInProgress == null) return;
+    /// <summary>
+    /// Starts a new draft segment for the bus line creation process,
+    /// beginning at the specified start node.This method is called when the
+    /// user clicks on a road node.
+    /// </summary>
+    /// <param name="startNode">Node to begin the segment at</param>
+    public static void StartNewSegment(RoadNode startNode)
+    {
+        if (startNode == null || _busLineInProgress == null) return;
 
-		var newSegment = new DraftSegment(startNode, _busLineInProgress);
-		_busLineInProgress.AddChild(newSegment); // Keeps it grouped visually under the bus line node
+        var newSegment = new DraftSegment(startNode, _busLineInProgress);
+        _busLineInProgress.AddChild(newSegment); // Keeps it grouped visually under the bus line node
 
-		DraftLineSegments.Add(newSegment);
-		_activeSegment = newSegment;
-	}
+        DraftLineSegments.Add(newSegment);
+        _activeSegment = newSegment;
+    }
 
-	/// <summary>
-	/// Continues the bus line creation process by adding a new node to the
-	/// currently active draft segment.
-	/// </summary>
-	/// <param name="nextNode">The next node to add to the active segment.</param>
-	public static void ContinueBusLineCreation(RoadNode nextNode)
-	{
-		if (_activeSegment == null) return;
+    /// <summary>
+    /// Continues the bus line creation process by adding a new node to the
+    /// currently active draft segment.
+    /// </summary>
+    /// <param name="nextNode">The next node to add to the active segment.</param>
+    public static void ContinueBusLineCreation(RoadNode nextNode)
+    {
+        if (_activeSegment == null) return;
 
-		var activeNode = _isEditingFromStart ? _activeSegment.FirstNode : _activeSegment.LastNode;
-		if (activeNode == nextNode) return;
+        var activeNode = _isEditingFromStart ? _activeSegment.FirstNode : _activeSegment.LastNode;
+        if (activeNode == nextNode) return;
 
-		// Prevents drawing over ANY existing segment, stopping K-turns entirely.
-		if (DraftLineSegments.DoesEdgeExistBetween(activeNode, nextNode))
-		{
+        // Prevents drawing over ANY existing segment, stopping K-turns entirely.
+        if (DraftLineSegments.DoesEdgeExistBetween(activeNode, nextNode))
+        {
 
-			GD.Print("Invalid route: Cannot traverse the same road twice.");
-			ErrorMessage errorMessage = CurrentLevel.GetNode<ErrorMessage>(ErrorMessageNode);
-			errorMessage.DisplayMessage("Cannot route a bus over the same road twice.");
-			return;
-		}
+            GD.Print("Invalid route: Cannot traverse the same road twice.");
+            ErrorMessage errorMessage = CurrentLevel.GetNode<ErrorMessage>(ErrorMessageNode);
+            errorMessage.DisplayMessage("Cannot route a bus over the same road twice.");
+            return;
+        }
 
-		if (!activeNode.Neighbors.Contains(nextNode))
-		{
-			// Cache whether we are Creating or Editing
-			var previousStep = CurrentBusLineCreationStep;
+        if (!activeNode.Neighbors.Contains(nextNode))
+        {
+            // Cache whether we are Creating or Editing
+            var previousStep = CurrentBusLineCreationStep;
 
-			// This safely terminates the line visual, but overrides state to PausedCreation
-			FinalizeDraftSegment();
+            // This safely terminates the line visual, but overrides state to PausedCreation
+            FinalizeDraftSegment();
 
-			// Restore the correct active mode
-			CurrentBusLineCreationStep = previousStep;
+            // Restore the correct active mode
+            CurrentBusLineCreationStep = previousStep;
 
-			Record(() => StartNewSegment(nextNode));
-			_isEditingFromStart = false;
-			BeginMouseTrackingLineAt(nextNode, _busLineInProgress.Color);
-			return;
-		}
+            Record(() => StartNewSegment(nextNode));
+            _isEditingFromStart = false;
+            BeginMouseTrackingLineAt(nextNode, _busLineInProgress.Color);
+            return;
+        }
 
-		Record(() =>
-		{
-			if (_isEditingFromStart)
-				_activeSegment.Prepend(nextNode);
-			else
-				_activeSegment.Append(nextNode);
-			CheckAndMergeSegments();
-		});
+        Record(() =>
+        {
+            if (_isEditingFromStart)
+                _activeSegment.Prepend(nextNode);
+            else
+                _activeSegment.Append(nextNode);
+            CheckAndMergeSegments();
+        });
 
-		var newActiveNode = _isEditingFromStart ? _activeSegment.FirstNode : _activeSegment.LastNode;
+        var newActiveNode = _isEditingFromStart ? _activeSegment.FirstNode : _activeSegment.LastNode;
 
-		_mouseTrackingLine?.QueueFree();
-		BeginMouseTrackingLineAt(newActiveNode, _busLineInProgress.Color);
-	}
+        _mouseTrackingLine?.QueueFree();
+        BeginMouseTrackingLineAt(newActiveNode, _busLineInProgress.Color);
+    }
 
-	/// <summary>
-	/// Finalizes the bus line creation process, performing validation checks,
-	/// either committing the new bus line or cleaning up if validation fails.
-	/// This method is called when the user clicks the "End Bus Line" button.
-	/// </summary>
-	public static void FinalizeBusLineCreation()
-	{
-		ErrorMessage errorMessage = CurrentLevel.GetNode<ErrorMessage>(ErrorMessageNode);
+    /// <summary>
+    /// Finalizes the bus line creation process, performing validation checks,
+    /// either committing the new bus line or cleaning up if validation fails.
+    /// This method is called when the user clicks the "End Bus Line" button.
+    /// </summary>
+    public static void FinalizeBusLineCreation()
+    {
+        ErrorMessage errorMessage = CurrentLevel.GetNode<ErrorMessage>(ErrorMessageNode);
 
-		if (DraftLineSegments.Count > 1)
-		{
-			errorMessage.DisplayMessage("Connect all route segments before finalizing.");
-			return;
-		}
+        if (DraftLineSegments.Count > 1)
+        {
+            errorMessage.DisplayMessage("Connect all route segments before finalizing.");
+            return;
+        }
 
-		if (DraftLineSegments.Count == 0 || DraftLineSegments[0].Nodes.Count < 2)
-		{
-			errorMessage.DisplayMessage("BusLine must have at least 2 stops");
-			CleanupFailedBusLine();
-			return;
-		}
+        if (DraftLineSegments.Count == 0 || DraftLineSegments[0].Nodes.Count < 2)
+        {
+            errorMessage.DisplayMessage("BusLine must have at least 2 stops");
+            CleanupFailedBusLine();
+            return;
+        }
 
-		_busLineInProgress.SetPath(DraftLineSegments[0].Nodes);
+        _busLineInProgress.SetPath(DraftLineSegments[0].Nodes);
 
-		DraftLineSegments[0].QueueFree();
-		DraftLineSegments.Clear();
+        DraftLineSegments[0].QueueFree();
+        DraftLineSegments.Clear();
 
-		RoadNode firstNode = _busLineInProgress.Path[0];
-		RoadNode lastNode = _busLineInProgress.Path[^1];
+        RoadNode firstNode = _busLineInProgress.Path[0];
+        RoadNode lastNode = _busLineInProgress.Path[^1];
 
-		if (firstNode is not BusStop || lastNode is not BusStop)
-		{
-			errorMessage.DisplayMessage("BusLine must start and end at a bus stop");
-			CleanupFailedBusLine();
-		}
-		else
-		{
-			LevelState.AllBusLines.Add(_busLineInProgress);
-			History.LogEdit(new FinalizeBusLineEdit(_busLineInProgress));
-			RefreshAllBusLineVisuals();
+        if (firstNode is not BusStop || lastNode is not BusStop)
+        {
+            errorMessage.DisplayMessage("BusLine must start and end at a bus stop");
+            CleanupFailedBusLine();
+        }
+        else
+        {
+            LevelState.AllBusLines.Add(_busLineInProgress);
+            History.LogEdit(new FinalizeBusLineEdit(_busLineInProgress));
+            RefreshAllBusLineVisuals();
 
-			ResetState();
-			SaveGame.SaveCurrentLevel();
-		}
-	}
+            ResetState();
+            SaveGame.SaveCurrentLevel();
+        }
+    }
 
-	/// <summary>
-	/// Cleans up the current bus line in progress if the creation process
-	/// fails due to validation errors (e.g., not enough stops, not
-	/// starting/ending at bus stops). This method returns the bus line's color
+    /// <summary>
+    /// Cleans up the current bus line in progress if the creation process
+    /// fails due to validation errors (e.g., not enough stops, not
+    /// starting/ending at bus stops). This method returns the bus line's color
     /// to the pool and frees the temporary bus line.
     /// </summary>
     private static void CleanupFailedBusLine()
@@ -577,57 +577,57 @@ public partial class BusLineEditor : Node
 	/// clicks a segment endpoint.
 	/// </remarks>
 	public static void RestoreSegments(List<List<RoadNode>> snapshot)
-	{
-		if (_busLineInProgress == null) return;
+    {
+        if (_busLineInProgress == null) return;
 
-		foreach (var seg in DraftLineSegments)
-			seg.QueueFree();
-		DraftLineSegments.Clear();
-		_mouseTrackingLine?.QueueFree();
-		_mouseTrackingLine = null;
+        foreach (var seg in DraftLineSegments)
+            seg.QueueFree();
+        DraftLineSegments.Clear();
+        _mouseTrackingLine?.QueueFree();
+        _mouseTrackingLine = null;
 
-		foreach (var nodes in snapshot)
-		{
-			if (nodes.Count == 0) continue;
-			DraftLineSegments.Add(CreateSegment(nodes));
-		}
+        foreach (var nodes in snapshot)
+        {
+            if (nodes.Count == 0) continue;
+            DraftLineSegments.Add(CreateSegment(nodes));
+        }
 
-		_activeSegment = DraftLineSegments.LastOrDefault();
-		_isEditingFromStart = false;
+        _activeSegment = DraftLineSegments.LastOrDefault();
+        _isEditingFromStart = false;
 
-		// Undoing a slice keeps slice mode on.
-		if (_activeSegment != null && CurrentBusLineCreationStep != Slicing)
-			CurrentBusLineCreationStep = PausedCreation;
-	}
+        // Undoing a slice keeps slice mode on.
+        if (_activeSegment != null && CurrentBusLineCreationStep != Slicing)
+            CurrentBusLineCreationStep = PausedCreation;
+    }
 
-	/// <summary>
-	/// Runs a change to the draft segments and logs it to the undo history as
-	/// a before and after snapshot.
-	/// </summary>
-	/// <param name="mutate">
-	/// The action that modifies <see cref="DraftLineSegments"/>. It runs exactly
-	/// once between the two snapshots.
-	/// </param>
-	/// <remarks>
-	/// All user-driven changes to the draft segments should go through this
-	/// method so that they can be undone. Setup code that creates the initial
-	/// segment, such as <see cref="StartBusLineCreation"/> and
-	/// <see cref="StartBusLineEdit"/>, deliberately does not, so the first
-	/// segment of a session is not undoable.
-	/// </remarks>
-	/// <param name="makeEdit">
-	/// Builds the edit from the before and after snapshots. Defaults to a <see cref="LineEdit"/>.
-	/// </param>
-	private static void Record(
-		System.Action mutate,
-		System.Func<List<List<RoadNode>>, List<List<RoadNode>>, LineEdit> makeEdit = null)
-	{
-		var before = LineEdit.Snapshot(DraftLineSegments);
-		GD.Print("[DEBUG - Editor] Recording edit: " + before.Count + " segments before, " + DraftLineSegments.Sum(s => s.Nodes.Count) + " nodes total.");
-		mutate();
-		var after = LineEdit.Snapshot(DraftLineSegments);
-		GD.Print("[DEBUG - Editor] Recording edit: " + after.Count + " segments after, " + DraftLineSegments.Sum(s => s.Nodes.Count) + " nodes total.");
-		DraftHistory.LogEdit(makeEdit?.Invoke(before, after) ?? new LineEdit(before, after));
-	}
+    /// <summary>
+    /// Runs a change to the draft segments and logs it to the undo history as
+    /// a before and after snapshot.
+    /// </summary>
+    /// <param name="mutate">
+    /// The action that modifies <see cref="DraftLineSegments"/>. It runs exactly
+    /// once between the two snapshots.
+    /// </param>
+    /// <remarks>
+    /// All user-driven changes to the draft segments should go through this
+    /// method so that they can be undone. Setup code that creates the initial
+    /// segment, such as <see cref="StartBusLineCreation"/> and
+    /// <see cref="StartBusLineEdit"/>, deliberately does not, so the first
+    /// segment of a session is not undoable.
+    /// </remarks>
+    /// <param name="makeEdit">
+    /// Builds the edit from the before and after snapshots. Defaults to a <see cref="LineEdit"/>.
+    /// </param>
+    private static void Record(
+        System.Action mutate,
+        System.Func<List<List<RoadNode>>, List<List<RoadNode>>, LineEdit> makeEdit = null)
+    {
+        var before = LineEdit.Snapshot(DraftLineSegments);
+        GD.Print("[DEBUG - Editor] Recording edit: " + before.Count + " segments before, " + DraftLineSegments.Sum(s => s.Nodes.Count) + " nodes total.");
+        mutate();
+        var after = LineEdit.Snapshot(DraftLineSegments);
+        GD.Print("[DEBUG - Editor] Recording edit: " + after.Count + " segments after, " + DraftLineSegments.Sum(s => s.Nodes.Count) + " nodes total.");
+        DraftHistory.LogEdit(makeEdit?.Invoke(before, after) ?? new LineEdit(before, after));
+    }
 
 }

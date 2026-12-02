@@ -6,79 +6,79 @@ using static GdUnit4.Assertions;
 [TestSuite]
 public class BusStopUpgradeTests
 {
-	private const float Tolerance = 0.0001f;
+    private const float Tolerance = 0.0001f;
 
-	private BusLine _line;
-	private Node _previousLevel;
-	private uint _previousBudget;
+    private BusLine _line;
+    private Node _previousLevel;
+    private uint _previousBudget;
 
-	[Before]
-	public void SaveLevelState()
-	{
-		_previousBudget = LevelState.Budget;
-		_previousLevel = LevelState.CurrentLevel;
-	}
+    [Before]
+    public void SaveLevelState()
+    {
+        _previousBudget = LevelState.Budget;
+        _previousLevel = LevelState.CurrentLevel;
+    }
 
-	[After]
-	public void RestoreLevelState()
-	{
-		LevelState.Budget = _previousBudget;
-		LevelState.CurrentLevel = _previousLevel;
-	}
+    [After]
+    public void RestoreLevelState()
+    {
+        LevelState.Budget = _previousBudget;
+        LevelState.CurrentLevel = _previousLevel;
+    }
 
-	[BeforeTest]
-	public void ResetHistory()
-	{
-		EditorState.History.Clear();
-	}
+    [BeforeTest]
+    public void ResetHistory()
+    {
+        EditorState.History.Clear();
+    }
 
-	[AfterTest]
-	public void UnregisterLevelState()
-	{
-		LevelState.AllBusLines.Remove(_line);
-		_line = null;
-		EditorState.History.Clear();
-	}
+    [AfterTest]
+    public void UnregisterLevelState()
+    {
+        LevelState.AllBusLines.Remove(_line);
+        _line = null;
+        EditorState.History.Clear();
+    }
 
-	// SCENARIO: The player buys a bench for a stop that is on a bus line.
-	[TestCase]
-	public void GivenStopOnLine_WhenPurchaseBench_ThenPurchasedAndBudgetDrops()
-	{
-		// GIVEN: A stop on a finished line and enough budget.
-		var stop = CreateStopOnLine();
-		LevelState.Budget = 50;
+    // SCENARIO: The player buys a bench for a stop that is on a bus line.
+    [TestCase]
+    public void GivenStopOnLine_WhenPurchaseBench_ThenPurchasedAndBudgetDrops()
+    {
+        // GIVEN: A stop on a finished line and enough budget.
+        var stop = CreateStopOnLine();
+        LevelState.Budget = 50;
 
-		// WHEN: The player buys a bench.
-		var result = stop.TryPurchaseUpgrade(BusStopUpgrade.Bench);
+        // WHEN: The player buys a bench.
+        var result = stop.TryPurchaseUpgrade(BusStopUpgrade.Bench);
 
-		// THEN: The bench is purchased and its cost is deducted.
-		AssertThat(result).IsEqual(UpgradePurchaseResult.Purchased);
-		AssertBool(stop.HasUpgrade(BusStopUpgrade.Bench)).IsTrue();
-		AssertThat(LevelState.Budget).IsEqual(50u - Cost.BenchUpgrade);
-	}
+        // THEN: The bench is purchased and its cost is deducted.
+        AssertThat(result).IsEqual(UpgradePurchaseResult.Purchased);
+        AssertBool(stop.HasUpgrade(BusStopUpgrade.Bench)).IsTrue();
+        AssertThat(LevelState.Budget).IsEqual(50u - Cost.BenchUpgrade);
+    }
 
-	// SCENARIO: The player tries to upgrade a stop that is on no bus line.
-	[TestCase]
-	public void GivenStopOnNoLine_WhenPurchaseBench_ThenStopNotInUse()
-	{
-		// GIVEN: A stop on no line and enough budget.
-		var stop = AutoFree(GD.Load<PackedScene>(Path.BusStopScene).Instantiate<BusStop>());
-		LevelState.Budget = 50;
+    // SCENARIO: The player tries to upgrade a stop that is on no bus line.
+    [TestCase]
+    public void GivenStopOnNoLine_WhenPurchaseBench_ThenStopNotInUse()
+    {
+        // GIVEN: A stop on no line and enough budget.
+        var stop = AutoFree(GD.Load<PackedScene>(Path.BusStopScene).Instantiate<BusStop>());
+        LevelState.Budget = 50;
 
-		// WHEN: The player buys a bench.
-		var result = stop.TryPurchaseUpgrade(BusStopUpgrade.Bench);
+        // WHEN: The player buys a bench.
+        var result = stop.TryPurchaseUpgrade(BusStopUpgrade.Bench);
 
-		// THEN: The purchase is refused and nothing changes.
-		AssertThat(result).IsEqual(UpgradePurchaseResult.StopNotInUse);
-		AssertBool(stop.HasUpgrade(BusStopUpgrade.Bench)).IsFalse();
-		AssertThat(LevelState.Budget).IsEqual(50u);
-	}
+        // THEN: The purchase is refused and nothing changes.
+        AssertThat(result).IsEqual(UpgradePurchaseResult.StopNotInUse);
+        AssertBool(stop.HasUpgrade(BusStopUpgrade.Bench)).IsFalse();
+        AssertThat(LevelState.Budget).IsEqual(50u);
+    }
 
-	// SCENARIO: The player cannot afford an upgrade.
-	[TestCase]
-	public void GivenBudgetBelowCost_WhenPurchaseBench_ThenInsufficientBudget()
-	{
-		// GIVEN: A stop on a line and a budget one below the bench's cost.
+    // SCENARIO: The player cannot afford an upgrade.
+    [TestCase]
+    public void GivenBudgetBelowCost_WhenPurchaseBench_ThenInsufficientBudget()
+    {
+        // GIVEN: A stop on a line and a budget one below the bench's cost.
         var stop = CreateStopOnLine();
         LevelState.Budget = Cost.BenchUpgrade - 1;
 
