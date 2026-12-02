@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://jofckxx88jrf" path="res://ui/settings-menu/settings-menu.tscn" id="12_settings"]
 [ext_resource type="PackedScene" path="res://ui/level-ui/upgrade-tile/upgrade-tile.tscn" id="13_tile"]
 [ext_resource type="Script" uid="uid://c4ufugavr6gi7" path="res://ui/level-ui/SatisfactionProgressBar.cs" id="14_36y1v"]
+[ext_resource type="Script" uid="uid://b566akvagxc6y" path="res://ui/level-ui/DayClock.cs" id="15_day_clock"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v72kp"]
 content_margin_left = 2.0
@@ -227,9 +228,18 @@ layout_mode = 1
 [node name="HBoxContainer2" type="HBoxContainer" parent="."]
 layout_mode = 0
 offset_left = 15.0
-offset_right = 265.0
+offset_right = 470.0
 offset_bottom = 40.0
 theme_override_constants/separation = 10
+
+[node name="DayLabel" type="Label" parent="HBoxContainer2"]
+layout_mode = 2
+text = "Day 1"
+
+[node name="DayClock" type="Control" parent="HBoxContainer2"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+script = ExtResource("15_day_clock")
 
 [node name="BudgetLabel" type="Label" parent="HBoxContainer2"]
 modulate = Color(0.11858138, 0.11858138, 0.11858138, 1)

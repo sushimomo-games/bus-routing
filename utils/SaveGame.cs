@@ -10,7 +10,7 @@ using System.Text.Json;
 /// </summary>
 public static class SaveGame
 {
-    private const int CurrentSchemaVersion = 1;
+    private const int CurrentSchemaVersion = 3;
     private const string SaveFilePath = "user://bus-routing-save.json";
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -105,7 +105,9 @@ public static class SaveGame
         {
             SchemaVersion = CurrentSchemaVersion,
             LevelId = GetLevelId(level),
-            Budget = LevelState.Budget
+            Budget = LevelState.Budget,
+            DayNumber = DayState.CurrentDay,
+            DayElapsedSeconds = DayState.ElapsedSeconds
         };
 
         foreach (var stop in nodes.OfType<BusStop>())
@@ -183,7 +185,11 @@ public static class SaveGame
 
     private static bool Validate(LevelSaveData data, IEnumerable<string> authoredIds)
     {
-        if (data.SchemaVersion != CurrentSchemaVersion)
+        if (data.SchemaVersion < 1 || data.SchemaVersion > CurrentSchemaVersion
+            || data.DayNumber < 1
+            || !double.IsFinite(data.DayElapsedSeconds)
+            || data.DayElapsedSeconds < 0
+            || data.DayElapsedSeconds > DayState.DayLengthSeconds)
             return false;
 
         var nodeIds = new HashSet<string>(authoredIds, StringComparer.Ordinal);
@@ -289,6 +295,7 @@ public static class SaveGame
         LevelState.UpdateAllHouseStatuses();
         LevelState.RefreshAllBusLineVisuals();
         LevelState.Budget = data.Budget;
+        DayState.Restore(data.DayNumber, data.DayElapsedSeconds);
         level.RefreshDerivedStateAfterLoad();
     }
 
@@ -356,6 +363,12 @@ public static class SaveGame
 
         // Restore budget
         LevelState.Budget = Cost.InitialBudget;
+        DayState.Reset();
+        if (LevelState.CurrentLevel is Level level)
+        {
+            DayState.BeginDay(level);
+            level.GetNodeOrNull<DayClock>("CanvasLayer/LevelUI/HBoxContainer2/DayClock")?.UpdateDayLabel();
+        }
         GD.Print($"Budget after reset: {LevelState.Budget}");
         LevelState.RefreshAllBusLineVisuals();
 
@@ -374,6 +387,8 @@ public sealed class LevelSaveData
     public int SchemaVersion { get; set; }
     public string LevelId { get; set; } = string.Empty;
     public uint Budget { get; set; }
+    public int DayNumber { get; set; } = 1;
+    public double DayElapsedSeconds { get; set; }
     public List<BusStopSaveData> BusStops { get; set; } = [];
     public List<RoadEdgeSaveData> RoadEdges { get; set; } = [];
     public List<BusLineSaveData> BusLines { get; set; } = [];
