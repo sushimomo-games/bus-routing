@@ -17,6 +17,11 @@ public partial class BusLine : Node
     public Color Color { get; set; }
     public BusLineVisual Visual { get; private set; }
 
+    public int Fare { get; set; } = 2;
+    public int LastDayPassengers { get; private set; }
+    public int LastDayRevenue { get; private set; }
+    public IEnumerable<BusStop> Stops => Path.OfType<BusStop>().Distinct();
+
     public event Action OnPathChanged;
     public event Action OnDeleted;
 
@@ -280,5 +285,35 @@ public partial class BusLine : Node
         Detach();
         QueueFree();
     }
+
+    public HashSet<House> GetServedHouses()
+    {
+        var stops = Stops.ToHashSet();
+        var houses = new HashSet<House>();
+        foreach (var house in LevelState.AllHouses)
+        {
+            if (house.ReachableBusStop != null && stops.Contains(house.ReachableBusStop))
+                houses.Add(house);
+        }
+        return houses;
+    }
+
+    public int CalculateRevenue(int day)
+    {
+        int passengers = 0;
+        foreach (var house in GetServedHouses())
+        {
+            double p = house.BusUsageProbability;
+            if (DeterministicRoll.Roll(house.ID, day) < p)
+                passengers++;
+        }
+        LastDayPassengers = passengers;
+        LastDayRevenue = passengers * Fare;
+        return LastDayRevenue;
+    }
+
+    public static int CountPassengers(IEnumerable<(double roll, double p)> riders)
+        => riders.Count(r => r.roll < r.p);
+
 
 }

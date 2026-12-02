@@ -41,6 +41,10 @@ public partial class House : Building
         set => _busUsageProbability = Mathf.Clamp(value, 0.0f, 1.0f);
     }
 
+    public uint ID => unchecked(
+        (uint)Mathf.RoundToInt(GlobalPosition.X) * 73856093u ^
+        (uint)Mathf.RoundToInt(GlobalPosition.Y) * 19349663u);
+
     public override void _Ready()
     {
         base._Ready(); // Calls _Ready() of the base class, Building. Yes, we need this.
@@ -132,50 +136,50 @@ public partial class House : Building
     }
 
     /* ORIGINAL CODE FOR POP-UP WINDOW: No longer visible to user, replaced with information panel (InformationPanel.cs)
-        private void _on_area_2d_mouse_entered()
-        {
-            if (_infoPopup == null)
-            {
-                _infoPopup = _infoPopupScene.Instantiate<Control>();
-                var canvasLayer = GetTree().CurrentScene.GetNode<CanvasLayer>("CanvasLayer"); 
-                canvasLayer.AddChild(_infoPopup);
-                string commuteDetails = CurrentItinerary != null 
-                ? $"Total Time: {CurrentItinerary.TotalTimeMinutes:F1} min\n{string.Join("\n", CurrentItinerary.GetDirections())}" 
-                : "No commute available";
-                _infoPopup.GetNode<Label>("Label").Text = $"Bus Usage Probability: {BusUsageProbability:P1}\n\n{commuteDetails}";
-                _infoPopup.Modulate = Modulate;
-            }
+		private void _on_area_2d_mouse_entered()
+		{
+			if (_infoPopup == null)
+			{
+				_infoPopup = _infoPopupScene.Instantiate<Control>();
+				var canvasLayer = GetTree().CurrentScene.GetNode<CanvasLayer>("CanvasLayer"); 
+				canvasLayer.AddChild(_infoPopup);
+				string commuteDetails = CurrentItinerary != null 
+				? $"Total Time: {CurrentItinerary.TotalTimeMinutes:F1} min\n{string.Join("\n", CurrentItinerary.GetDirections())}" 
+				: "No commute available";
+				_infoPopup.GetNode<Label>("Label").Text = $"Bus Usage Probability: {BusUsageProbability:P1}\n\n{commuteDetails}";
+				_infoPopup.Modulate = Modulate;
+			}
 
-            if (CurrentItinerary != null)
-            {
-                foreach (var segment in CurrentItinerary.Itinerary.OfType<RideSegment>())
-                {
-                    segment.Line.Visual.HighlightPath(segment.GetPathNodes());
-                }
-            }
-        }
+			if (CurrentItinerary != null)
+			{
+				foreach (var segment in CurrentItinerary.Itinerary.OfType<RideSegment>())
+				{
+					segment.Line.Visual.HighlightPath(segment.GetPathNodes());
+				}
+			}
+		}
 
-        private void _on_area_2d_mouse_exited()
-        {
-            _infoPopup?.QueueFree();
-            _infoPopup = null;
+		private void _on_area_2d_mouse_exited()
+		{
+			_infoPopup?.QueueFree();
+			_infoPopup = null;
 
-            if (CurrentItinerary != null)
-            {
-                foreach (var segment in CurrentItinerary.Itinerary.OfType<RideSegment>())
-                {
-                    segment.Line.Visual.ClearHighlight();
-                }
-            }
-        }
-    */
+			if (CurrentItinerary != null)
+			{
+				foreach (var segment in CurrentItinerary.Itinerary.OfType<RideSegment>())
+				{
+					segment.Line.Visual.ClearHighlight();
+				}
+			}
+		}
+	*/
 
     /// <summary>
     /// Allows for the user to click on houses. Once a house is clicked, its itinerary
     /// will be displayed in the information panel, its outline will change so as to
-	/// indicate that it's been clicked, and its route (if valid) will be highlighted
-	/// </summary>
-	private void _on_house_clicked(
+    /// indicate that it's been clicked, and its route (if valid) will be highlighted
+    /// </summary>
+    private void _on_house_clicked(
         Node viewport,
         InputEvent @event,
         long shapeIdx)

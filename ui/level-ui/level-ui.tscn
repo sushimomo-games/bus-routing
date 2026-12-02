@@ -1,4 +1,4 @@
-[gd_scene load_steps=20 format=3 uid="uid://dc2wfu8lyap4i"]
+[gd_scene load_steps=21 format=3 uid="uid://dc2wfu8lyap4i"]
 
 [ext_resource type="Script" uid="uid://cuau4qy5dcr7l" path="res://ui/level-ui/LevelUI.cs" id="1_1jth6"]
 [ext_resource type="PackedScene" uid="uid://dkglf58b8n1vu" path="res://ui/buttons/add-stops/add-stop.tscn" id="2_2q8no"]

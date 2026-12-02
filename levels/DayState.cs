@@ -46,9 +46,14 @@ public static class DayState
         if (!IsDayActive)
             throw new InvalidOperationException("There is no active day to complete.");
 
+        uint earned = 0;
+        foreach (var busLine in LevelState.AllBusLines)
+            earned += (uint)busLine.CalculateRevenue(CurrentDay);
+
+        LevelState.Budget += earned;
         uint currentMoney = LevelState.Budget;
         uint spent = StartingMoney > currentMoney ? StartingMoney - currentMoney : 0;
-        const uint earned = 0;
+
 
         LastSummary = new DaySummary(CurrentDay, StartingMoney, spent, earned);
         CurrentDay++;

@@ -112,10 +112,10 @@ public partial class InformationPanel : Control
     }
 
     /// <summary>
-    /// If a bus line's path has been changed, will refresh display
-    /// so that bus line data is appropriately updated.
-    /// </summary>
-    private void OnBusLinePathChanged()
+	/// If a bus line's path has been changed, will refresh display
+	/// so that bus line data is appropriately updated.
+	/// </summary>
+	private void OnBusLinePathChanged()
     {
         if (_currentType == InfoPanelType.BusLine)
         {
