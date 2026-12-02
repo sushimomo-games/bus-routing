@@ -12,115 +12,115 @@ using static EditorState;
 /// </summary>
 public partial class Level : Node2D
 {
-    private const double AutoSaveIntervalSeconds = 30.0;
+	private const double AutoSaveIntervalSeconds = 30.0;
 
-    public override void _Ready()
-    {
-        _ = new LevelState();
-        LevelState.CurrentLevel = this;
+	public override void _Ready()
+	{
+		_ = new LevelState();
+		LevelState.CurrentLevel = this;
 
-        DrawRoadEdges();
+		DrawRoadEdges();
 
-        Budget = Cost.InitialBudget;
-        SaveGame.LoadCurrentLevel(this);
+		Budget = Cost.InitialBudget;
+		SaveGame.LoadCurrentLevel(this);
 
-        DayState.BeginDay(this);
-        DayClock dayClock = GetNode<DayClock>("CanvasLayer/LevelUI/HBoxContainer2/DayClock");
-        dayClock.UpdateDayLabel();
-        dayClock.DayEndRequested += FinishDay;
+		DayState.BeginDay(this);
+		DayClock dayClock = GetNode<DayClock>("CanvasLayer/LevelUI/HBoxContainer2/DayClock");
+		dayClock.UpdateDayLabel();
+		dayClock.DayEndRequested += FinishDay;
 
-        var autoSaveTimer = new Timer
-        {
-            WaitTime = AutoSaveIntervalSeconds,
-            OneShot = false,
-            Autostart = true
-        };
-        autoSaveTimer.Timeout += OnAutoSaveTimeout;
-        AddChild(autoSaveTimer);
-    }
+		var autoSaveTimer = new Timer
+		{
+			WaitTime = AutoSaveIntervalSeconds,
+			OneShot = false,
+			Autostart = true
+		};
+		autoSaveTimer.Timeout += OnAutoSaveTimeout;
+		AddChild(autoSaveTimer);
+	}
 
-    private void OnAutoSaveTimeout()
-    {
-        SaveGame.SaveCurrentLevel();
-    }
+	private void OnAutoSaveTimeout()
+	{
+		SaveGame.SaveCurrentLevel();
+	}
 
-    public override void _Process(double delta)
-    {
-        if (DayState.AdvanceTime(delta))
-            FinishDay();
+	public override void _Process(double delta)
+	{
+		if (DayState.AdvanceTime(delta))
+			FinishDay();
 
-        if (CurrentBusLineCreationStep == AddingSubsequentStops
-         || CurrentBusLineCreationStep == ContinuingEdit)
-        {
-            DrawMouseTrackingLine(GetGlobalMousePosition());
-        }
-    }
+		if (CurrentBusLineCreationStep == AddingSubsequentStops
+		 || CurrentBusLineCreationStep == ContinuingEdit)
+		{
+			DrawMouseTrackingLine(GetGlobalMousePosition());
+		}
+	}
 
-    private void FinishDay()
-    {
-        if (!DayState.IsDayActive)
-            return;
+	private void FinishDay()
+	{
+		if (!DayState.IsDayActive)
+			return;
 
-        DayState.CompleteDay();
-        if (!SaveGame.SaveCurrentLevel())
-            GD.PushError("Could not save the level at the end of the day.");
+		DayState.CompleteDay();
+		if (!SaveGame.SaveCurrentLevel())
+			GD.PushError("Could not save the level at the end of the day.");
 
-        Error changeError = GetTree().ChangeSceneToFile(Path.EndOfDayScene);
-        if (changeError != Error.Ok)
-            GD.PushError($"Could not open the end-of-day scene: {changeError}");
-    }
+		Error changeError = GetTree().ChangeSceneToFile(Path.EndOfDayScene);
+		if (changeError != Error.Ok)
+			GD.PushError($"Could not open the end-of-day scene: {changeError}");
+	}
 
-    public override void _ExitTree()
-    {
-        LevelState.AllBusLines.Clear();
-        LevelState.AllHouses.Clear();
-        LevelState.AllDestinations.Clear();
-        LevelState.AllBusStops.Clear();
-        LevelState.AllRoadNodes.Clear();
-        LevelState.AllRoadEdges.Clear();
-        LevelState.ResetAvailableColors();
-        LevelState.CurrentLevel = null;
-        LevelState.LevelUI = null;
-        LevelState.InformationPanel = null;
-    }
+	public override void _ExitTree()
+	{
+		LevelState.AllBusLines.Clear();
+		LevelState.AllHouses.Clear();
+		LevelState.AllDestinations.Clear();
+		LevelState.AllBusStops.Clear();
+		LevelState.AllRoadNodes.Clear();
+		LevelState.AllRoadEdges.Clear();
+		LevelState.ResetAvailableColors();
+		LevelState.CurrentLevel = null;
+		LevelState.LevelUI = null;
+		LevelState.InformationPanel = null;
+	}
 
-    public async void RefreshDerivedStateAfterLoad()
-    {
-        await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
-        if (!IsInsideTree())
-            return;
+	public async void RefreshDerivedStateAfterLoad()
+	{
+		await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+		if (!IsInsideTree())
+			return;
 
-        LevelState.UpdateAllHouseStatuses();
-        LevelState.RefreshAllBusLineVisuals();
-    }
+		LevelState.UpdateAllHouseStatuses();
+		LevelState.RefreshAllBusLineVisuals();
+	}
 
 
-    private void DrawRoadEdges()
-    {
-        var intersectionNodes = GetNode("IntersectionNodes").GetChildren();
-        if (intersectionNodes == null)
-        {
-            GD.PrintErr("No RoadNodes found. Check if RoadNodes Node exists.");
-            return;
-        }
+	private void DrawRoadEdges()
+	{
+		var intersectionNodes = GetNode("IntersectionNodes").GetChildren();
+		if (intersectionNodes == null)
+		{
+			GD.PrintErr("No RoadNodes found. Check if RoadNodes Node exists.");
+			return;
+		}
 
-        var roadEdgeScene = GD.Load<PackedScene>(Path.RoadEdgeScene);
+		var roadEdgeScene = GD.Load<PackedScene>(Path.RoadEdgeScene);
 
-        foreach (Node node in intersectionNodes)
-        {
-            if (node is IntersectionNode intersectionNode)
-            {
-                foreach (IntersectionNode neighbor in intersectionNode.Neighbors)
-                {
-                    if (intersectionNode.GetInstanceId() < neighbor.GetInstanceId()) // Only draw edge once per pair (avoid duplicates)
-                    {
-                        var edge = roadEdgeScene.Instantiate<RoadEdge>();
-                        AddChild(edge);
-                        edge.SetEndpoints(intersectionNode, neighbor);
-                    }
-                }
-            }
-        }
-    }
+		foreach (Node node in intersectionNodes)
+		{
+			if (node is IntersectionNode intersectionNode)
+			{
+				foreach (IntersectionNode neighbor in intersectionNode.Neighbors)
+				{
+					if (intersectionNode.GetInstanceId() < neighbor.GetInstanceId()) // Only draw edge once per pair (avoid duplicates)
+					{
+						var edge = roadEdgeScene.Instantiate<RoadEdge>();
+						AddChild(edge);
+						edge.SetEndpoints(intersectionNode, neighbor);
+					}
+				}
+			}
+		}
+	}
 
 }
