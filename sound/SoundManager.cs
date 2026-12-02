@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using System.Threading.Tasks.Dataflow;
 
 /// <summary>
 /// Singleton (autoload) that manages sound effects and music in the game.
@@ -30,6 +31,8 @@ public partial class SoundManager : Node
     /// </summary>
     private int _next;
 
+    public float SoundEffectVolume { get; set; } = -5.0f;
+
     public override void _Ready()
     {
         Instance = this;
@@ -39,6 +42,7 @@ public partial class SoundManager : Node
             var player = new AudioStreamPlayer { Bus = BusName };
             AddChild(player);
             _pool.Add(player);
+            SoundEffectVolume = SaveSettings.LoadSoundEffectVolume();
         }
     }
 
@@ -52,6 +56,7 @@ public partial class SoundManager : Node
         var player = _pool[_next];
         _next = (_next + 1) % PoolSize;
         player.Stream = stream;
+        player.VolumeDb = SoundEffectVolume;
         player.Play();
     }
 }

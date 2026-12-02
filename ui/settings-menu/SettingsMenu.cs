@@ -1,11 +1,12 @@
 using Godot;
 using System;
+using System.Threading.Tasks.Dataflow;
 
 
 public partial class SettingsMenu : PanelContainer
 {
     private Button _closeMenuButton, _exitGameButton, _saveButton, _resetButton;
-    private Slider _audioAdjust;
+    public static Slider _audioAdjust;
 
 
     public override void _Ready()
@@ -23,6 +24,9 @@ public partial class SettingsMenu : PanelContainer
         _saveButton.Pressed += _onSaveButtonPressed;
         _resetButton.Pressed += _onResetButtonPressed;
         _closeMenuButton.Pressed += _onCloseMenuButtonPressed;
+
+        _audioAdjust.Value = Mathf.InverseLerp(-20.0f, 7.0f, SoundManager.Instance.SoundEffectVolume) * 100.0f;
+
     }
 
 
@@ -34,7 +38,6 @@ public partial class SettingsMenu : PanelContainer
             {
                 if (Visible) hideMenu();
                 else showMenu();
-
             }
         }
     }
@@ -42,13 +45,14 @@ public partial class SettingsMenu : PanelContainer
 
     private void _onAudioLevelChanged(double audioLevel)
     {
-        GD.Print(audioLevel);
+        SoundManager.Instance.SoundEffectVolume = Mathf.Lerp(-20.0f, 7.0f, (float)audioLevel / 100.0f);
     }
 
 
     private void _onExitGameButtonPressed()
     {
         SaveGame.SaveCurrentLevel();
+        SaveSettings.SavePlayerSettings(SoundManager.Instance.SoundEffectVolume);
         GetTree().Quit();
     }
 
@@ -76,6 +80,7 @@ public partial class SettingsMenu : PanelContainer
     {
         if (SaveGame.SaveCurrentLevel())
         {
+            SaveSettings.SavePlayerSettings(SoundManager.Instance.SoundEffectVolume);
             GD.Print("Level saved.");
         }
         else
