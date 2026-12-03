@@ -207,7 +207,7 @@ public partial class InformationPanel : Control
 
         if (_currentType == InfoPanelType.BusLine && _currentLine != null)
         {
-             // Delete bus line from level and log the edit for undo/redo.
+            // Delete bus line from level and log the edit for undo/redo.
             var busLineList = GetTree().CurrentScene.GetNode<BusLineList>(Path.BusLineListNode);
             busLineList.DeleteBusLine(_currentLine, undoable: true);
             _currentType = InfoPanelType.None;
