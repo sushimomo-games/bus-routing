@@ -264,8 +264,9 @@ public partial class BusLine : Node
 
         if (undoable)
         {
-            Detach();
+            // Log the delete action for undo/redo and detach the line from the level.
             EditorState.History.LogEdit(new DeleteBusLineEdit(this, index));
+            Detach();
         }
         else
         {
