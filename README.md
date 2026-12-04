@@ -1,6 +1,6 @@
-# Bus Routing Game
+# Bus Router
 ## Overview
-In Bus Routing Game (actual name pending), you are a city planner trying to maximize the usage of public transportation, particularly with buses.
+In Bus Router, you are a city planner trying to maximize the usage of public transportation, particularly with buses.
 
 ## Gameplay
 The primary goal in a city is to connect residences to the businesses of the same color using bus routes. The player can place bus stops and create routes with them. 
