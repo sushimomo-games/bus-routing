@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3 uid="uid://dc2wfu8lyap4i"]
+[gd_scene format=3 uid="uid://dc2wfu8lyap4i"]
 
 [ext_resource type="Script" uid="uid://cuau4qy5dcr7l" path="res://ui/level-ui/LevelUI.cs" id="1_1jth6"]
 [ext_resource type="PackedScene" uid="uid://dkglf58b8n1vu" path="res://ui/buttons/add-stops/add-stop.tscn" id="2_2q8no"]
@@ -35,7 +35,7 @@ gradient = SubResource("Gradient_hn6xl")
 
 [sub_resource type="Theme" id="Theme_hn6xl"]
 
-[node name="LevelUI" type="Control"]
+[node name="LevelUI" type="Control" unique_id=1602812596]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -45,7 +45,7 @@ grow_vertical = 2
 mouse_filter = 1
 script = ExtResource("1_1jth6")
 
-[node name="InfoPanelContainer" type="VBoxContainer" parent="."]
+[node name="InfoPanelContainer" type="VBoxContainer" parent="." unique_id=1279866158]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.842
@@ -55,63 +55,63 @@ anchor_bottom = 0.602
 grow_horizontal = 0
 theme = ExtResource("3_r2dcs")
 
-[node name="informationPanel" type="PanelContainer" parent="InfoPanelContainer"]
+[node name="informationPanel" type="PanelContainer" parent="InfoPanelContainer" unique_id=237040620]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_v72kp")
 script = ExtResource("6_v72kp")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="InfoPanelContainer/informationPanel"]
+[node name="VBoxContainer" type="VBoxContainer" parent="InfoPanelContainer/informationPanel" unique_id=282019711]
 layout_mode = 2
 theme_override_constants/separation = 5
 
-[node name="TitleLabel" type="Label" parent="InfoPanelContainer/informationPanel/VBoxContainer"]
+[node name="TitleLabel" type="Label" parent="InfoPanelContainer/informationPanel/VBoxContainer" unique_id=1285773076]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 text = "No information"
 horizontal_alignment = 1
 
-[node name="ButtonsRect" type="HBoxContainer" parent="InfoPanelContainer/informationPanel/VBoxContainer"]
+[node name="ButtonsRect" type="HBoxContainer" parent="InfoPanelContainer/informationPanel/VBoxContainer" unique_id=611661773]
 layout_mode = 2
 
-[node name="InfoText" type="Label" parent="InfoPanelContainer/informationPanel/VBoxContainer"]
+[node name="InfoText" type="Label" parent="InfoPanelContainer/informationPanel/VBoxContainer" unique_id=802835483]
 layout_mode = 2
 theme_override_font_sizes/font_size = 17
 text = "Select a house, bus line, or bus stop to view the information."
 horizontal_alignment = 1
 
-[node name="EditBtn" type="Button" parent="InfoPanelContainer/informationPanel/VBoxContainer"]
+[node name="EditBtn" type="Button" parent="InfoPanelContainer/informationPanel/VBoxContainer" unique_id=449734626]
 custom_minimum_size = Vector2(100, 40)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/h_separation = 10
 text = "Edit"
 
-[node name="DeleteBtn" type="Button" parent="InfoPanelContainer/informationPanel/VBoxContainer"]
+[node name="DeleteBtn" type="Button" parent="InfoPanelContainer/informationPanel/VBoxContainer" unique_id=220841607]
 custom_minimum_size = Vector2(100, 40)
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/h_separation = 10
 text = "Delete"
 
-[node name="UpgradesLabel" type="Label" parent="InfoPanelContainer/informationPanel/VBoxContainer"]
+[node name="UpgradesLabel" type="Label" parent="InfoPanelContainer/informationPanel/VBoxContainer" unique_id=76106368]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 20
 text = "Upgrades"
 
-[node name="UpgradesContainer" type="HBoxContainer" parent="InfoPanelContainer/informationPanel/VBoxContainer"]
+[node name="UpgradesContainer" type="HBoxContainer" parent="InfoPanelContainer/informationPanel/VBoxContainer" unique_id=1904663118]
 visible = false
 layout_mode = 2
 
-[node name="BenchTile" parent="InfoPanelContainer/informationPanel/VBoxContainer/UpgradesContainer" instance=ExtResource("13_tile")]
+[node name="BenchTile" parent="InfoPanelContainer/informationPanel/VBoxContainer/UpgradesContainer" unique_id=1711491354 instance=ExtResource("13_tile")]
 layout_mode = 2
 
-[node name="RoofTile" parent="InfoPanelContainer/informationPanel/VBoxContainer/UpgradesContainer" instance=ExtResource("13_tile")]
+[node name="RoofTile" parent="InfoPanelContainer/informationPanel/VBoxContainer/UpgradesContainer" unique_id=166444232 instance=ExtResource("13_tile")]
 layout_mode = 2
 Upgrade = 1
 
-[node name="ErrorMessage" parent="." instance=ExtResource("5_ftjap")]
+[node name="ErrorMessage" parent="." unique_id=1722964202 instance=ExtResource("5_ftjap")]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.5
@@ -120,7 +120,7 @@ offset_left = -180.0
 offset_top = 10.0
 grow_horizontal = 2
 
-[node name="BusLinesListContainer" type="PanelContainer" parent="."]
+[node name="BusLinesListContainer" type="PanelContainer" parent="." unique_id=101674434]
 visible = false
 layout_mode = 0
 offset_left = 12.0
@@ -128,13 +128,13 @@ offset_top = 48.0
 offset_right = 190.0
 offset_bottom = 288.0
 
-[node name="BusLineList" type="ItemList" parent="BusLinesListContainer"]
+[node name="BusLineList" type="ItemList" parent="BusLinesListContainer" unique_id=842560569]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource("12_busline")
 
-[node name="LineEditorStatusLabel" type="Label" parent="."]
+[node name="LineEditorStatusLabel" type="Label" parent="." unique_id=453004059]
 visible = false
 layout_mode = 1
 anchors_preset = 3
@@ -149,7 +149,7 @@ grow_vertical = 0
 theme_override_colors/font_color = Color(0.73, 0, 0.19466649, 1)
 text = "● Creating new line"
 
-[node name="EndBusLineButton" type="Button" parent="."]
+[node name="EndBusLineButton" type="Button" parent="." unique_id=686346660]
 visible = false
 layout_mode = 0
 anchor_left = 0.113715276
@@ -160,7 +160,7 @@ text = "End Bus Line"
 script = ExtResource("8_te10w")
 metadata/_edit_use_anchors_ = true
 
-[node name="TextureRect" type="TextureRect" parent="."]
+[node name="TextureRect" type="TextureRect" parent="." unique_id=87624258]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -171,7 +171,7 @@ grow_horizontal = 2
 grow_vertical = 0
 texture = SubResource("GradientTexture1D_v72kp")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="."]
+[node name="ToolBarContainer" type="HBoxContainer" parent="." unique_id=47029719]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -188,70 +188,71 @@ scale = Vector2(0.8, 0.8)
 theme = SubResource("Theme_hn6xl")
 alignment = 1
 
-[node name="AddStop" parent="HBoxContainer" instance=ExtResource("2_2q8no")]
+[node name="AddStop" parent="ToolBarContainer" unique_id=1590595599 instance=ExtResource("2_2q8no")]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 
-[node name="AddLineButton" parent="HBoxContainer" instance=ExtResource("4_hn6xl")]
+[node name="AddLineButton" parent="ToolBarContainer" unique_id=1060095780 instance=ExtResource("4_hn6xl")]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 
-[node name="UndoButton" parent="HBoxContainer" instance=ExtResource("9_itewi")]
+[node name="UndoButton" parent="ToolBarContainer" unique_id=1431737780 instance=ExtResource("9_itewi")]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_horizontal = 2
 size_flags_vertical = 4
 
-[node name="RedoButton" parent="HBoxContainer" instance=ExtResource("10_gwjw8")]
+[node name="RedoButton" parent="ToolBarContainer" unique_id=2083459967 instance=ExtResource("10_gwjw8")]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 
-[node name="SliceButton" parent="HBoxContainer" instance=ExtResource("11_hn6xl")]
+[node name="SliceButton" parent="ToolBarContainer" unique_id=589480002 instance=ExtResource("11_hn6xl")]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 
-[node name="ResetButton" type="Button" parent="HBoxContainer"]
+[node name="ResetButton" type="Button" parent="ToolBarContainer" unique_id=496238046]
 layout_mode = 2
 text = "Reset"
 
-[node name="SettingsMenu" parent="." instance=ExtResource("12_settings")]
+[node name="SettingsMenu" parent="." unique_id=433579888 instance=ExtResource("12_settings")]
 layout_mode = 1
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="."]
+[node name="LevelInfoContainer" type="HBoxContainer" parent="." unique_id=805820228]
 layout_mode = 0
 offset_left = 15.0
 offset_right = 470.0
 offset_bottom = 40.0
 theme_override_constants/separation = 10
 
-[node name="DayLabel" type="Label" parent="HBoxContainer2"]
+[node name="DayLabel" type="Label" parent="LevelInfoContainer" unique_id=53833926]
 layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
 text = "Day 1"
 
-[node name="DayClock" type="Control" parent="HBoxContainer2"]
+[node name="DayClock" type="Control" parent="LevelInfoContainer" unique_id=1099675189]
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 script = ExtResource("15_day_clock")
 
-[node name="BudgetLabel" type="Label" parent="HBoxContainer2"]
+[node name="BudgetLabel" type="Label" parent="LevelInfoContainer" unique_id=634673753]
 modulate = Color(0.11858138, 0.11858138, 0.11858138, 1)
 layout_mode = 2
 script = ExtResource("6_07au4")
 
-[node name="SatisfactionLabel" type="Label" parent="HBoxContainer2"]
+[node name="SatisfactionLabel" type="Label" parent="LevelInfoContainer" unique_id=1083719821]
 modulate = Color(0.11858138, 0.11858138, 0.11858138, 1)
 layout_mode = 2
 text = "City Satisfaction:"
 
-[node name="SatisfactionProgressBar" type="ProgressBar" parent="HBoxContainer2"]
+[node name="SatisfactionProgressBar" type="ProgressBar" parent="LevelInfoContainer" unique_id=1714506115]
 modulate = Color(0.30692267, 0.3069227, 0.3069227, 1)
 custom_minimum_size = Vector2(100, 20)
 layout_mode = 2
@@ -260,4 +261,4 @@ script = ExtResource("14_36y1v")
 
 [connection signal="item_selected" from="BusLinesListContainer/BusLineList" to="BusLinesListContainer/BusLineList" method="_on_item_selected"]
 [connection signal="pressed" from="EndBusLineButton" to="EndBusLineButton" method="_on_pressed"]
-[connection signal="pressed" from="HBoxContainer/ResetButton" to="." method="_on_reset_button_pressed"]
+[connection signal="pressed" from="ToolBarContainer/ResetButton" to="." method="_on_reset_button_pressed"]
