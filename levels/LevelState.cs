@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System;
 using static PathGeometry;
+using static Satisfaction;
 
 /// <summary>
 /// Holds the state of the level, including all routes.
@@ -41,6 +42,31 @@ public partial class LevelState : Node
             _budget = value;
             OnBudgetChanged?.Invoke(_budget);
         }
+    }
+
+    public static event Action<float> OnCitySatisfactionChanged;
+    private static float _citySatisfaction;
+
+    /// <summary>
+    /// The average resident satisfaction across all houses in the level (0 to 1).
+    /// Updated whenever <see cref="UpdateAllHouseStatuses"/> runs.
+    /// </summary>
+    public static float CitySatisfaction
+    {
+        get => _citySatisfaction;
+        private set
+        {
+            _citySatisfaction = Mathf.Clamp(value, 0f, 1f);
+            OnCitySatisfactionChanged?.Invoke(_citySatisfaction);
+        }
+    }
+
+    /// <summary>
+    /// Resets the city satisfaction to 0 when leaving or resetting a level.
+    /// </summary>
+    public static void ResetCitySatisfaction()
+    {
+        CitySatisfaction = 0f;
     }
 
     private static List<KeyValuePair<string, Color>> _availableColors = new(BusLineColors.ColorList);
@@ -109,6 +135,8 @@ public partial class LevelState : Node
         {
             house.UpdateCommuteStatus();
         }
+
+        CitySatisfaction = CalculateCitySatisfaction(AllHouses);
         OnHouseStatusesUpdated?.Invoke();
     }
 

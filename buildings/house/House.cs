@@ -78,9 +78,7 @@ public partial class House : Building
         CurrentItinerary = FindCommute();
         HasCommute = CurrentItinerary != null;
         BusUsageProbability = BusUsageModel.CalculateProbability(CurrentItinerary);
-        ResidentSatisfaction = CurrentItinerary != null
-            ? Mathf.Clamp(1f - BusUsageModel.CalculateDisutility(CurrentItinerary), 0f, 1f)
-            : 0f;
+        ResidentSatisfaction = Satisfaction.CalculateResidentSatisfaction(CurrentItinerary);
     }
 
     /// <summary>

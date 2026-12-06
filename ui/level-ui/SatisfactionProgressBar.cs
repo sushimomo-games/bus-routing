@@ -1,55 +1,31 @@
 using Godot;
-using System;
 
+/// <summary>
+/// Displays the city's overall transit satisfaction as a 0–100 progress bar.
+/// Listens to <see cref="LevelState.OnCitySatisfactionChanged"/> rather than
+/// computing satisfaction itself.
+/// </summary>
 public partial class SatisfactionProgressBar : ProgressBar
 {
-
     public override void _Ready()
     {
         MinValue = 0;
         MaxValue = 100;
-        Value = 0;  // Initial city satisfaction starts at 0, assuming no bus lines have been placed
+
+        LevelState.OnCitySatisfactionChanged += UpdateProgressBar;
+        UpdateProgressBar(LevelState.CitySatisfaction);
     }
 
-    public override void _Process(double delta)
+    public override void _ExitTree()
     {
-        AdjustProgressBar();
+        LevelState.OnCitySatisfactionChanged -= UpdateProgressBar;
     }
 
     /// <summary>
-    /// Sets progress bar with new value according to average resident satisfaction
+    /// Updates the progress bar from a normalized satisfaction value (0 to 1).
     /// </summary>
-    public void SetProgressBar(float newVal)
+    private void UpdateProgressBar(float citySatisfaction)
     {
-        Value = Mathf.Clamp(newVal, MinValue, MaxValue);
+        Value = Mathf.Clamp(citySatisfaction * 100f, MinValue, MaxValue);
     }
-
-    /// <summary>
-    /// Uses average of resident satisfaction to adjust progress bar
-    /// </summary>
-    public void AdjustProgressBar()
-    {
-        SetProgressBar(CalculateAverage() * 100);
-    }
-
-    /// <summary>
-    /// Calculates average satisfaction for all houses
-    /// </summary>
-    public float CalculateAverage()
-    {
-        float totalSatisfaction = 0;
-        int houseCount = LevelState.AllHouses.Count;
-
-        foreach (House house in LevelState.AllHouses)
-        {
-            house.UpdateCommuteStatus();
-            totalSatisfaction += house.ResidentSatisfaction;
-        }
-
-        if (houseCount == 0) return 0;
-
-        return totalSatisfaction / houseCount;
-    }
-
-
 }

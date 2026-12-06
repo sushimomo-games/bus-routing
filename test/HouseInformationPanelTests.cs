@@ -81,7 +81,7 @@ public class HouseInformationPanelTests
         var infoLabel = infoPanel.GetNode<Label>("VBoxContainer/InfoText");
         var expectedInfo =
             $"Bus Usage Probability: {house.BusUsageProbability:P1}\n" +
-            $"Satisfaction: {InformationPanel.FormatSatisfactionEmoji(house.ResidentSatisfaction)}\n" +
+            $"Satisfaction: {Satisfaction.GetEmoji(house.ResidentSatisfaction)}\n" +
             $"Itinerary:\nTotal Time: {commute.TotalTimeMinutes:F1} min\n" +
             string.Join("\n", commute.GetDirections());
 
@@ -106,18 +106,6 @@ public class HouseInformationPanelTests
 
         infoPanel.ShowBusStop(stop, 0);
         AssertBool(house.IsSelected).IsFalse();
-    }
-
-    [TestCase]
-    public void GivenSatisfactionScoresAcrossTiers_WhenFormatted_ThenNoFloatGapsExist()
-    {
-        AssertThat(InformationPanel.FormatSatisfactionEmoji(0.0f)).IsEqual(GlobalConstants.VeryDissatisfiedEmoji);
-        AssertThat(InformationPanel.FormatSatisfactionEmoji(0.19f)).IsEqual(GlobalConstants.VeryDissatisfiedEmoji);
-        AssertThat(InformationPanel.FormatSatisfactionEmoji(0.205f)).IsEqual(GlobalConstants.DissatisfiedEmoji);
-        AssertThat(InformationPanel.FormatSatisfactionEmoji(0.405f)).IsEqual(GlobalConstants.NeutralEmoji);
-        AssertThat(InformationPanel.FormatSatisfactionEmoji(0.605f)).IsEqual(GlobalConstants.SatisfiedEmoji);
-        AssertThat(InformationPanel.FormatSatisfactionEmoji(0.805f)).IsEqual(GlobalConstants.VerySatisfiedEmoji);
-        AssertThat(InformationPanel.FormatSatisfactionEmoji(1.0f)).IsEqual(GlobalConstants.VerySatisfiedEmoji);
     }
 
 

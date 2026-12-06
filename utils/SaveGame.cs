@@ -371,6 +371,7 @@ public static class SaveGame
         }
         GD.Print($"Budget after reset: {LevelState.Budget}");
         LevelState.RefreshAllBusLineVisuals();
+        LevelState.UpdateAllHouseStatuses();
 
         BusLineEditor.ResetState();
 

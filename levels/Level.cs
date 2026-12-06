@@ -79,6 +79,7 @@ public partial class Level : Node2D
         LevelState.AllRoadNodes.Clear();
         LevelState.AllRoadEdges.Clear();
         LevelState.ResetAvailableColors();
+        LevelState.ResetCitySatisfaction();
         LevelState.CurrentLevel = null;
         LevelState.LevelUI = null;
         LevelState.InformationPanel = null;

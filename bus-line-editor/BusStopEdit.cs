@@ -87,6 +87,12 @@ public partial class BusStopEdit : AbstractEdit
         LevelState.Budget = budget;
         LevelState.RefreshAllBusLineVisuals();
         LevelState.UpdateAllHouseStatuses();
+
+        // Restored stops need one physics frame before raycasts detect their WalkRadius.
+        if (LevelState.CurrentLevel is Level level && level.IsInsideTree())
+        {
+            level.RefreshDerivedStateAfterLoad();
+        }
     }
 
     /// <summary> 

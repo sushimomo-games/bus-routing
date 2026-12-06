@@ -344,23 +344,11 @@ public partial class InformationPanel : Control
         }
 
         return $"Bus Usage Probability: {house.BusUsageProbability:P1}\n" +
-               $"Satisfaction: {FormatSatisfactionEmoji(house.ResidentSatisfaction)}\n" +
+               $"Satisfaction: {Satisfaction.GetEmoji(house.ResidentSatisfaction)}\n" +
                $"Itinerary:\n" +
                $"Total Time: {house.CurrentItinerary.TotalTimeMinutes:F1} min\n" +
                $"{string.Join("\n", house.CurrentItinerary.GetDirections())}";
     }
-
-    /// <summary>
-    /// Maps a resident's satisfaction score (0 to 1) to its display emoji.
-    /// </summary>
-    public static string FormatSatisfactionEmoji(float satisfaction) => satisfaction switch
-    {
-        < GlobalConstants.VeryDissatisfiedThreshold => GlobalConstants.VeryDissatisfiedEmoji,
-        < GlobalConstants.DissatisfiedThreshold => GlobalConstants.DissatisfiedEmoji,
-        < GlobalConstants.NeutralThreshold => GlobalConstants.NeutralEmoji,
-        < GlobalConstants.SatisfiedThreshold => GlobalConstants.SatisfiedEmoji,
-        _ => GlobalConstants.VerySatisfiedEmoji
-    };
 
     private void HighlightCommute(Commute commute)
     {
