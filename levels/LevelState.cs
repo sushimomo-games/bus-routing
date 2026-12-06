@@ -12,7 +12,8 @@ using static Satisfaction;
 public partial class LevelState : Node
 {
     /// <summary>
-    /// 
+    /// The level (city) currently being played.
+    /// This is set when a level is loaded and cleared when the level is exited.
     /// </summary>
     public static Node CurrentLevel { get; set; }
 

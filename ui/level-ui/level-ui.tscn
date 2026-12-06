@@ -2,27 +2,18 @@
 
 [ext_resource type="Script" uid="uid://cuau4qy5dcr7l" path="res://ui/level-ui/LevelUI.cs" id="1_1jth6"]
 [ext_resource type="PackedScene" uid="uid://dkglf58b8n1vu" path="res://ui/buttons/add-stops/add-stop.tscn" id="2_2q8no"]
-[ext_resource type="Theme" uid="uid://bbd7hepk2p0vf" path="res://assets/ui-theme.tres" id="3_r2dcs"]
+[ext_resource type="PackedScene" uid="uid://dm03db6ue8d77" path="res://ui/level-ui/information-panel/information-panel.tscn" id="2_36y1v"]
 [ext_resource type="PackedScene" uid="uid://dc2ns6w7uxuiu" path="res://ui/buttons/add-line/add-line-button.tscn" id="4_hn6xl"]
 [ext_resource type="PackedScene" uid="uid://cqtxsdj4bg4xn" path="res://ui/error-message/error-message.tscn" id="5_ftjap"]
 [ext_resource type="Script" uid="uid://cm0i2ufxmquap" path="res://ui/level-ui/BudgetLabel.cs" id="6_07au4"]
-[ext_resource type="Script" uid="uid://bydjv6i8bntvn" path="res://ui/level-ui/InformationPanel.cs" id="6_v72kp"]
 [ext_resource type="Script" uid="uid://bxwc5v3pghdtw" path="res://ui/buttons/EndBusLineButton.cs" id="8_te10w"]
 [ext_resource type="PackedScene" uid="uid://jf2a1v8x5v1v" path="res://ui/buttons/undo-button.tscn" id="9_itewi"]
 [ext_resource type="PackedScene" uid="uid://be8cl7jr4j0gc" path="res://ui/buttons/redo-button.tscn" id="10_gwjw8"]
 [ext_resource type="PackedScene" uid="uid://boeq5c2p8isiw" path="res://ui/buttons/slice-button.tscn" id="11_hn6xl"]
 [ext_resource type="Script" uid="uid://81xn8ckdt0nr" path="res://ui/level-ui/bus-line-list/BusLineList.cs" id="12_busline"]
 [ext_resource type="PackedScene" uid="uid://jofckxx88jrf" path="res://ui/settings-menu/settings-menu.tscn" id="12_settings"]
-[ext_resource type="PackedScene" path="res://ui/level-ui/upgrade-tile/upgrade-tile.tscn" id="13_tile"]
 [ext_resource type="Script" uid="uid://c4ufugavr6gi7" path="res://ui/level-ui/SatisfactionProgressBar.cs" id="14_36y1v"]
 [ext_resource type="Script" uid="uid://b566akvagxc6y" path="res://ui/level-ui/DayClock.cs" id="15_day_clock"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v72kp"]
-content_margin_left = 2.0
-content_margin_top = 5.0
-content_margin_right = 2.0
-content_margin_bottom = 5.0
-bg_color = Color(0.427493, 0.42749307, 0.42749295, 0.78039217)
 
 [sub_resource type="Gradient" id="Gradient_hn6xl"]
 offsets = PackedFloat32Array(0, 0.5, 1)
@@ -45,71 +36,8 @@ grow_vertical = 2
 mouse_filter = 1
 script = ExtResource("1_1jth6")
 
-[node name="InfoPanelContainer" type="VBoxContainer" parent="." unique_id=1279866158]
+[node name="InformationPanel" parent="." unique_id=1599101726 instance=ExtResource("2_36y1v")]
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.842
-anchor_top = 0.025
-anchor_right = 0.987
-anchor_bottom = 0.602
-grow_horizontal = 0
-theme = ExtResource("3_r2dcs")
-
-[node name="informationPanel" type="PanelContainer" parent="InfoPanelContainer" unique_id=237040620]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_v72kp")
-script = ExtResource("6_v72kp")
-
-[node name="VBoxContainer" type="VBoxContainer" parent="InfoPanelContainer/informationPanel" unique_id=282019711]
-layout_mode = 2
-theme_override_constants/separation = 5
-
-[node name="TitleLabel" type="Label" parent="InfoPanelContainer/informationPanel/VBoxContainer" unique_id=1285773076]
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "No information"
-horizontal_alignment = 1
-
-[node name="ButtonsRect" type="HBoxContainer" parent="InfoPanelContainer/informationPanel/VBoxContainer" unique_id=611661773]
-layout_mode = 2
-
-[node name="InfoText" type="Label" parent="InfoPanelContainer/informationPanel/VBoxContainer" unique_id=802835483]
-layout_mode = 2
-theme_override_font_sizes/font_size = 17
-text = "Select a house, bus line, or bus stop to view the information."
-horizontal_alignment = 1
-
-[node name="EditBtn" type="Button" parent="InfoPanelContainer/informationPanel/VBoxContainer" unique_id=449734626]
-custom_minimum_size = Vector2(100, 40)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_constants/h_separation = 10
-text = "Edit"
-
-[node name="DeleteBtn" type="Button" parent="InfoPanelContainer/informationPanel/VBoxContainer" unique_id=220841607]
-custom_minimum_size = Vector2(100, 40)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_constants/h_separation = 10
-text = "Delete"
-
-[node name="UpgradesLabel" type="Label" parent="InfoPanelContainer/informationPanel/VBoxContainer" unique_id=76106368]
-visible = false
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 20
-text = "Upgrades"
-
-[node name="UpgradesContainer" type="HBoxContainer" parent="InfoPanelContainer/informationPanel/VBoxContainer" unique_id=1904663118]
-visible = false
-layout_mode = 2
-
-[node name="BenchTile" parent="InfoPanelContainer/informationPanel/VBoxContainer/UpgradesContainer" unique_id=1711491354 instance=ExtResource("13_tile")]
-layout_mode = 2
-
-[node name="RoofTile" parent="InfoPanelContainer/informationPanel/VBoxContainer/UpgradesContainer" unique_id=166444232 instance=ExtResource("13_tile")]
-layout_mode = 2
-Upgrade = 1
 
 [node name="ErrorMessage" parent="." unique_id=1722964202 instance=ExtResource("5_ftjap")]
 layout_mode = 1

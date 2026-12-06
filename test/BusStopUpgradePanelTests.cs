@@ -162,7 +162,7 @@ public class BusStopUpgradePanelTests
     private InformationPanel CreatePanel()
     {
         var levelUI = AutoFree(GD.Load<PackedScene>("res://ui/level-ui/level-ui.tscn").Instantiate<Control>());
-        var panel = levelUI.GetNode<InformationPanel>("InfoPanelContainer/informationPanel");
+        var panel = levelUI.GetNode<InformationPanel>("InformationPanel");
         LevelState.InformationPanel = panel;
         return panel;
     }

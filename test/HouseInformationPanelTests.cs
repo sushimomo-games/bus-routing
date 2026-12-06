@@ -51,7 +51,7 @@ public class HouseInformationPanelTests
 
         var levelUiScene = GD.Load<PackedScene>("res://ui/level-ui/level-ui.tscn");
         var levelUi = levelUiScene.Instantiate<Control>();
-        var infoPanel = levelUi.GetNode<InformationPanel>("InfoPanelContainer/informationPanel");
+        var infoPanel = levelUi.GetNode<InformationPanel>("InformationPanel");
         LevelState.InformationPanel = infoPanel;
         infoPanel.Visible = false;
 
@@ -99,7 +99,7 @@ public class HouseInformationPanelTests
         var house = AutoFree(GD.Load<PackedScene>(Path.HouseScene).Instantiate<House>());
         var stop = AutoFree(GD.Load<PackedScene>(Path.BusStopScene).Instantiate<BusStop>());
         var levelUi = AutoFree(GD.Load<PackedScene>("res://ui/level-ui/level-ui.tscn").Instantiate<Control>());
-        var infoPanel = levelUi.GetNode<InformationPanel>("InfoPanelContainer/informationPanel");
+        var infoPanel = levelUi.GetNode<InformationPanel>("InformationPanel");
 
         infoPanel.ShowHouse(house);
         AssertBool(house.IsSelected).IsTrue();

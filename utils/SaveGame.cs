@@ -367,7 +367,7 @@ public static class SaveGame
         if (LevelState.CurrentLevel is Level level)
         {
             DayState.BeginDay(level);
-            level.GetNodeOrNull<DayClock>("CanvasLayer/LevelUI/HBoxContainer2/DayClock")?.UpdateDayLabel();
+            level.GetNodeOrNull<DayClock>(Path.DayClockNode)?.UpdateDayLabel();
         }
         GD.Print($"Budget after reset: {LevelState.Budget}");
         LevelState.RefreshAllBusLineVisuals();

@@ -34,7 +34,7 @@ public class BusStopInformationPanelTests
 
         var levelUIScene = GD.Load<PackedScene>("res://ui/level-ui/level-ui.tscn");
         var levelUI = levelUIScene.Instantiate<Control>();
-        var infoPanel = levelUI.GetNode<InformationPanel>("InfoPanelContainer/informationPanel");
+        var infoPanel = levelUI.GetNode<InformationPanel>("InformationPanel");
         LevelState.InformationPanel = infoPanel;
         infoPanel.Visible = false;
 
