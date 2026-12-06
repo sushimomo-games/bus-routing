@@ -23,7 +23,7 @@
       fhsEnv = pkgs.buildFHSEnv {
         name = "dotnet-fhs-shell";
         targetPkgs = pkgs: with pkgs; [
-          godot-mono
+          (godot-mono.overrideAttrs { dotnet-sdk = dotnet-sdk_10; })
           dotnet-sdk_10
           godotCode
 
