@@ -13,11 +13,19 @@
         config.allowUnfree = true;
       };
 
+      godotCode = pkgs.writeShellScriptBin "godot-code" ''
+        export DOTNET_ROOT="${pkgs.dotnet-sdk_10}/share/dotnet"
+        export PATH="${pkgs.dotnet-sdk_10}/bin:$DOTNET_ROOT:$PATH"
+        unset LD_LIBRARY_PATH
+        exec code "$@"
+      '';
+
       fhsEnv = pkgs.buildFHSEnv {
         name = "dotnet-fhs-shell";
         targetPkgs = pkgs: with pkgs; [
           godot-mono
           dotnet-sdk_10
+          godotCode
 
           # .NET runtime dependencies
           icu
