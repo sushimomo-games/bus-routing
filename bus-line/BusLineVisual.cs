@@ -385,7 +385,6 @@ public partial class BusLineVisual : Node2D
                 {
                     GD.Print($"Clicked {_busLine.ColorName}");
                     LevelState.InformationPanel.ShowBusLine(_busLine);
-                    House.DeselectHouses();
                     return;
                 }
             }

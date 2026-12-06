@@ -29,11 +29,11 @@ public class HouseBusUsageTests
         var house = CreateConnectedHouse(Colors.Red, Colors.Red);
 
         // WHEN: The house updates its check status.
-        house.UpdateCheckStatus();
+        house.UpdateCommuteStatus();
 
         // THEN: The house is connected, and its probability is the model's
         // probability for its commute.
-        AssertBool(house.IsChecked).IsTrue();
+        AssertBool(house.HasCommute).IsTrue();
         AssertObject(house.CurrentItinerary).IsNotNull();
         AssertFloat(house.BusUsageProbability)
             .IsEqualApprox(BusUsageModel.CalculateProbability(house.CurrentItinerary), Tolerance);
@@ -48,10 +48,10 @@ public class HouseBusUsageTests
         var house = AutoFree(new HouseStub(null));
 
         // WHEN: The house updates its check status.
-        house.UpdateCheckStatus();
+        house.UpdateCommuteStatus();
 
         // THEN: The house is not connected and the resident never rides.
-        AssertBool(house.IsChecked).IsFalse();
+        AssertBool(house.HasCommute).IsFalse();
         AssertObject(house.CurrentItinerary).IsNull();
         AssertFloat(house.BusUsageProbability).IsEqual(0f);
     }
@@ -65,10 +65,10 @@ public class HouseBusUsageTests
         var house = CreateConnectedHouse(Colors.Red, Colors.Blue);
 
         // WHEN: The house updates its check status.
-        house.UpdateCheckStatus();
+        house.UpdateCommuteStatus();
 
         // THEN: The house is not connected and the resident never rides.
-        AssertBool(house.IsChecked).IsFalse();
+        AssertBool(house.HasCommute).IsFalse();
         AssertFloat(house.BusUsageProbability).IsEqual(0f);
     }
 
@@ -79,15 +79,15 @@ public class HouseBusUsageTests
     {
         // GIVEN: A connected house with a probability above 0.
         var house = CreateConnectedHouse(Colors.Red, Colors.Red);
-        house.UpdateCheckStatus();
+        house.UpdateCommuteStatus();
         AssertFloat(house.BusUsageProbability).IsGreater(0f);
 
         // WHEN: The house loses its bus stop and updates its check status.
         house.ForcedStop = null;
-        house.UpdateCheckStatus();
+        house.UpdateCommuteStatus();
 
         // THEN: The probability drops back to 0.
-        AssertBool(house.IsChecked).IsFalse();
+        AssertBool(house.HasCommute).IsFalse();
         AssertFloat(house.BusUsageProbability).IsEqual(0f);
     }
 

@@ -181,7 +181,6 @@ public partial class BusStop : RoadNode
 
                 if (distance <= DragThreshold)
                 {
-                    House.DeselectHouses();
                     LevelState.InformationPanel.ShowBusStop(this, GetHouseCount());
                 }
             }

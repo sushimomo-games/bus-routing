@@ -37,18 +37,18 @@ public partial class SatisfactionProgressBar : ProgressBar
     /// </summary>
     public float CalculateAverage()
     {
-        float _totalSatisfaction = 0;
-        int _houseCount = LevelState.AllHouses.Count;
+        float totalSatisfaction = 0;
+        int houseCount = LevelState.AllHouses.Count;
 
         foreach (House house in LevelState.AllHouses)
         {
-            house.UpdateCheckStatus();
-            _totalSatisfaction += house._residentSatisfaction;
+            house.UpdateCommuteStatus();
+            totalSatisfaction += house.ResidentSatisfaction;
         }
 
-        if (_houseCount == 0) return 0;
+        if (houseCount == 0) return 0;
 
-        return _totalSatisfaction / _houseCount;
+        return totalSatisfaction / houseCount;
     }
 
 

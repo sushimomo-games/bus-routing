@@ -3,9 +3,8 @@ using System.Collections.Generic;
 
 /// <summary>
 /// Base class for buildings (houses and workplaces) that can be serviced by bus stops.
-/// Handles visual highlighting.
+/// Handles color modulation and outline highlighting for reachable and selected states.
 /// </summary>
-
 [Tool]
 public abstract partial class Building : Node2D
 {
@@ -17,12 +16,19 @@ public abstract partial class Building : Node2D
         { "Yellow", Colors.Gold },
         { "White", Colors.AntiqueWhite }
     };
+
+    private const float ReachableOutlineThickness = 4.0f;
+    private const float SelectedOutlineThickness = 7.0f;
+    private const float SelectionColorDarkenAmount = 0.2f;
+    private const float SelectionOutlineAlpha = 0.5f;
+    private const float OutlineLerpSpeed = 15f;
+
     private string _selectedColorName = "White";
     private BusStopDetector _busStopDetector;
     private Sprite2D _buildingSprite;
     private float _targetThickness;
     private float _currentThickness;
-    private float _lerpSpeed = 15f;
+    private bool _isSelected;
 
     [Export(PropertyHint.Enum, "Red,Blue,Green,Yellow,White")]
     public string BuildingColor
@@ -34,6 +40,11 @@ public abstract partial class Building : Node2D
             UpdateSpriteColor();
         }
     }
+
+    /// <summary>
+    /// Whether this building is currently selected in the UI.
+    /// </summary>
+    public bool IsSelected => _isSelected;
 
     /// <summary>
     /// Gets the bus stop node that this building can reach.
@@ -59,34 +70,68 @@ public abstract partial class Building : Node2D
     public override void _Process(double delta)
     {
         if (Engine.IsEditorHint()) return;
-        bool shouldHighlight = false;
 
-        if (ReachableBusStop != null)
+        if (_isSelected)
         {
-            if (ReachableBusStop is BusStop)
-            {
-                shouldHighlight = true;
-            }
-            else if (ReachableBusStop is PreviewBusStop)
-            {
-                shouldHighlight = LevelState.LevelUI?.IsValidPlacement == true;
-            }
+            ApplyOutline(SelectedOutlineThickness, GetSelectionOutlineColor());
+            return;
         }
 
-        if (shouldHighlight)
+        _targetThickness = IsReachableByValidBusStop() ? ReachableOutlineThickness : 0.0f;
+        _currentThickness = Mathf.Lerp(_currentThickness, _targetThickness, (float)(delta * OutlineLerpSpeed));
+        ApplyOutline(_currentThickness, Colors.Black);
+    }
+
+    /// <summary>
+    /// Sets whether this building is selected and updates its outline immediately.
+    /// </summary>
+    public void SetSelected(bool selected)
+    {
+        _isSelected = selected;
+
+        if (_isSelected)
         {
-            _targetThickness = 4.0f;
+            _currentThickness = SelectedOutlineThickness;
+            ApplyOutline(SelectedOutlineThickness, GetSelectionOutlineColor());
         }
         else
         {
-            _targetThickness = 0.0f;
+            _currentThickness = IsReachableByValidBusStop() ? ReachableOutlineThickness : 0.0f;
+            ApplyOutline(_currentThickness, Colors.Black);
+        }
+    }
+
+    private bool IsReachableByValidBusStop()
+    {
+        if (ReachableBusStop is BusStop)
+        {
+            return true;
         }
 
-        _currentThickness = Mathf.Lerp(_currentThickness, _targetThickness, (float)(delta * _lerpSpeed));
+        if (ReachableBusStop is PreviewBusStop)
+        {
+            return LevelState.LevelUI?.IsValidPlacement == true;
+        }
 
+        return false;
+    }
+
+    private Color GetSelectionOutlineColor()
+    {
+        Color baseColor = BuildingColorPalette.GetValueOrDefault(_selectedColorName, Colors.White);
+        return new Color(
+            Mathf.Max(0f, baseColor.R - SelectionColorDarkenAmount),
+            Mathf.Max(0f, baseColor.G - SelectionColorDarkenAmount),
+            Mathf.Max(0f, baseColor.B - SelectionColorDarkenAmount),
+            SelectionOutlineAlpha);
+    }
+
+    private void ApplyOutline(float thickness, Color color)
+    {
         if (_buildingSprite?.Material is ShaderMaterial shaderMat)
         {
-            shaderMat.SetShaderParameter("line_thickness", _currentThickness);
+            shaderMat.SetShaderParameter("line_thickness", thickness);
+            shaderMat.SetShaderParameter("line_color", color);
             shaderMat.SetShaderParameter("sprite_scale", _buildingSprite.GlobalScale);
         }
     }

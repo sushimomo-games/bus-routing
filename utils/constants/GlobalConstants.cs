@@ -128,39 +128,25 @@ public static class GlobalConstants
     public const float PenaltySteepness = 2f;
 
     /// <summary>
-    /// A resident is very dissatisfied with their commute if (1 - Disutility)
-    /// is between 0.00-0.20
+    /// Upper threshold for the very dissatisfied tier (satisfaction &lt; 0.2).
     /// </summary>
-    public const float VeryDissatisfiedMin = 0.00f;
-    public const float VeryDissatisfiedMax = 0.20f;
+    public const float VeryDissatisfiedThreshold = 0.2f;
 
     /// <summary>
-    /// A resident is dissatisfied with their commute if (1 - Disutility)
-    /// is between 0.21-0.40
+    /// Upper threshold for the dissatisfied tier (satisfaction &lt; 0.4).
     /// </summary>
-    public const float DissatisfiedMin = 0.21f;
-    public const float DissatisfiedMax = 0.40f;
+    public const float DissatisfiedThreshold = 0.4f;
 
     /// <summary>
-    /// A resident is neutral toward their commute if (1 - Disutility)
-    /// is between 0.41-0.60
+    /// Upper threshold for the neutral tier (satisfaction &lt; 0.6).
     /// </summary>
-    public const float NeutralMin = 0.41f;
-    public const float NeutralMax = 0.60f;
+    public const float NeutralThreshold = 0.6f;
 
     /// <summary>
-    /// A resident is satisfied with their commute if (1 - Disutility)
-    /// is between 0.61-0.80
+    /// Upper threshold for the satisfied tier (satisfaction &lt; 0.8).
+    /// Values at or above this threshold are very satisfied.
     /// </summary>
-    public const float SatisfiedMin = 0.61f;
-    public const float SatisfiedMax = 0.80f;
-
-    /// <summary>
-    /// A resident is very satisfied with their commute if (1 - Disutility)
-    /// is between 0.81-1.00
-    /// </summary>
-    public const float VerySatisfiedMin = 0.81f;
-    public const float VerySatisfiedMax = 1.00f;
+    public const float SatisfiedThreshold = 0.8f;
 
     /// <summary>
     /// If a resident is very dissatisfied with their commute, the

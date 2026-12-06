@@ -85,10 +85,8 @@ public partial class BusStopEdit : AbstractEdit
     private static void Finish(uint budget)
     {
         LevelState.Budget = budget;
-        House.ResetRouteHighlight();
-        LevelState.UpdateAllHouseStatuses();
         LevelState.RefreshAllBusLineVisuals();
-        House.RefreshSelectedRouteHighlight();
+        LevelState.UpdateAllHouseStatuses();
     }
 
     /// <summary> 

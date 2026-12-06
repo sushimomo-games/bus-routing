@@ -21,4 +21,5 @@ public static class Path
     public const string BusLineListNode = "CanvasLayer/LevelUI/BusLinesListContainer/BusLineList";
     public const string LineEditorStatusLabelNode = "CanvasLayer/LevelUI/LineEditorStatusLabel";
     public const string EndBusLineButtonNode = "CanvasLayer/LevelUI/EndBusLineButton";
+    public const string DayClockNode = "CanvasLayer/LevelUI/LevelInfoContainer/DayClock";
 }

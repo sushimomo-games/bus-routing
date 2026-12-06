@@ -80,15 +80,44 @@ public class HouseInformationPanelTests
         var titleLabel = infoPanel.GetNode<Label>("VBoxContainer/TitleLabel");
         var infoLabel = infoPanel.GetNode<Label>("VBoxContainer/InfoText");
         var expectedInfo =
-            $"Bus Usage Probability: {house.BusUsageProbability:P1}\n\n" +
+            $"Bus Usage Probability: {house.BusUsageProbability:P1}\n" +
+            $"Satisfaction: {InformationPanel.FormatSatisfactionEmoji(house.ResidentSatisfaction)}\n" +
             $"Itinerary:\nTotal Time: {commute.TotalTimeMinutes:F1} min\n" +
             string.Join("\n", commute.GetDirections());
 
         AssertThat(infoPanel.Visible).IsTrue();
+        AssertBool(house.IsSelected).IsTrue();
         AssertThat(titleLabel.Text).IsEqual("Red House");
         AssertThat(infoLabel.Text).IsEqual(expectedInfo);
 
+        LevelState.AllBusLines.Remove(line);
+    }
 
+    [TestCase]
+    public void GivenSelectedHouse_WhenBusStopShown_ThenHouseIsDeselected()
+    {
+        var house = AutoFree(GD.Load<PackedScene>(Path.HouseScene).Instantiate<House>());
+        var stop = AutoFree(GD.Load<PackedScene>(Path.BusStopScene).Instantiate<BusStop>());
+        var levelUi = AutoFree(GD.Load<PackedScene>("res://ui/level-ui/level-ui.tscn").Instantiate<Control>());
+        var infoPanel = levelUi.GetNode<InformationPanel>("InfoPanelContainer/informationPanel");
+
+        infoPanel.ShowHouse(house);
+        AssertBool(house.IsSelected).IsTrue();
+
+        infoPanel.ShowBusStop(stop, 0);
+        AssertBool(house.IsSelected).IsFalse();
+    }
+
+    [TestCase]
+    public void GivenSatisfactionScoresAcrossTiers_WhenFormatted_ThenNoFloatGapsExist()
+    {
+        AssertThat(InformationPanel.FormatSatisfactionEmoji(0.0f)).IsEqual(GlobalConstants.VeryDissatisfiedEmoji);
+        AssertThat(InformationPanel.FormatSatisfactionEmoji(0.19f)).IsEqual(GlobalConstants.VeryDissatisfiedEmoji);
+        AssertThat(InformationPanel.FormatSatisfactionEmoji(0.205f)).IsEqual(GlobalConstants.DissatisfiedEmoji);
+        AssertThat(InformationPanel.FormatSatisfactionEmoji(0.405f)).IsEqual(GlobalConstants.NeutralEmoji);
+        AssertThat(InformationPanel.FormatSatisfactionEmoji(0.605f)).IsEqual(GlobalConstants.SatisfiedEmoji);
+        AssertThat(InformationPanel.FormatSatisfactionEmoji(0.805f)).IsEqual(GlobalConstants.VerySatisfiedEmoji);
+        AssertThat(InformationPanel.FormatSatisfactionEmoji(1.0f)).IsEqual(GlobalConstants.VerySatisfiedEmoji);
     }
 
 

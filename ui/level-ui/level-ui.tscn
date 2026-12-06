@@ -218,10 +218,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 
-[node name="ResetButton" type="Button" parent="ToolBarContainer" unique_id=496238046]
-layout_mode = 2
-text = "Reset"
-
 [node name="SettingsMenu" parent="." unique_id=433579888 instance=ExtResource("12_settings")]
 layout_mode = 1
 
@@ -261,4 +257,3 @@ script = ExtResource("14_36y1v")
 
 [connection signal="item_selected" from="BusLinesListContainer/BusLineList" to="BusLinesListContainer/BusLineList" method="_on_item_selected"]
 [connection signal="pressed" from="EndBusLineButton" to="EndBusLineButton" method="_on_pressed"]
-[connection signal="pressed" from="ToolBarContainer/ResetButton" to="." method="_on_reset_button_pressed"]

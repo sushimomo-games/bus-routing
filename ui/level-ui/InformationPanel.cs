@@ -1,25 +1,34 @@
 using Godot;
-using System;
+using System.Collections.Generic;
 using System.Linq;
 using static EditorState;
+
+/// <summary>
+/// Displays details and actions for the currently selected bus line, bus stop,
+/// or house, and manages selection visuals such as route highlighting.
+/// </summary>
 public partial class InformationPanel : Control
 {
     private Label _titleLabel;
     private Label _infoText;
-    private Label TitleLabel => _titleLabel ??= GetNode<Label>("VBoxContainer/TitleLabel");
-    private Label InfoText => _infoText ??= GetNode<Label>("VBoxContainer/InfoText");
-    private Button _deleteBtn, _editLineBtn;
+    private Button _deleteBtn;
+    private Button _editLineBtn;
     private Button _endBusLineButton;
     private Label _lineEditorStatusLabel;
+    private Label _upgradesLabel;
+    private Control _upgradesContainer;
+
+    private Label TitleLabel => _titleLabel ??= GetNode<Label>("VBoxContainer/TitleLabel");
+    private Label InfoText => _infoText ??= GetNode<Label>("VBoxContainer/InfoText");
+    private Button EditLineBtn => _editLineBtn ??= GetNodeOrNull<Button>("VBoxContainer/EditBtn");
+    private Button DeleteBtn => _deleteBtn ??= GetNodeOrNull<Button>("VBoxContainer/DeleteBtn");
+    private Label UpgradesLabel => _upgradesLabel ??= GetNode<Label>("VBoxContainer/UpgradesLabel");
+    private Control UpgradesContainer => _upgradesContainer ??= GetNode<Control>("VBoxContainer/UpgradesContainer");
+
     private BusLine _currentLine;
     private BusStop _currentStop;
     private House _currentHouse;
-    private String _currentHouseDisplay;
-    private int _currentCount;
-    private Label _upgradesLabel;
-    private Control _upgradesContainer;
-    private Label UpgradesLabel => _upgradesLabel ??= GetNode<Label>("VBoxContainer/UpgradesLabel");
-    private Control UpgradesContainer => _upgradesContainer ??= GetNode<Control>("VBoxContainer/UpgradesContainer");
+    private readonly List<BusLine> _highlightedLines = [];
 
     public enum InfoPanelType
     {
@@ -28,12 +37,13 @@ public partial class InformationPanel : Control
         BusStop,
         House
     }
+
     private InfoPanelType _currentType;
 
     public override void _Ready()
     {
         LevelState.InformationPanel = this;
-        this.Visible = false;
+        Visible = false;
 
         _titleLabel = GetNode<Label>("VBoxContainer/TitleLabel");
         _infoText = GetNode<Label>("VBoxContainer/InfoText");
@@ -44,7 +54,15 @@ public partial class InformationPanel : Control
 
         _editLineBtn.Pressed += _onEditLineBtnPressed;
         _deleteBtn.Pressed += _onDeleteBtnPressed;
+        LevelState.OnHouseStatusesUpdated += OnHouseStatusesUpdated;
+    }
 
+    public override void _ExitTree()
+    {
+        LevelState.OnHouseStatusesUpdated -= OnHouseStatusesUpdated;
+        UnsubscribeBusLineEvents();
+        ClearSelectedStop();
+        ClearSelectedHouse();
     }
 
     public override void _Process(double delta)
@@ -53,13 +71,13 @@ public partial class InformationPanel : Control
         if (_currentStop != null && !IsInstanceValid(_currentStop))
         {
             _currentStop = null;
-            this.Visible = false;
+            Visible = false;
         }
 
         switch (_currentType)
         {
             case InfoPanelType.None:
-                this.Visible = false;
+                Visible = false;
                 break;
             case InfoPanelType.BusLine:
                 if (_currentLine != SelectedBusLine && SelectedBusLine != null)
@@ -68,17 +86,11 @@ public partial class InformationPanel : Control
                 }
                 break;
             case InfoPanelType.House:
-                if (_currentHouse != null && IsInstanceValid(_currentHouse))
+                if (_currentHouse == null || !IsInstanceValid(_currentHouse))
                 {
-                    _currentHouse.UpdateCheckStatus();
-                    InfoText.Text = _currentHouse.GetDisplayInfo();
-                    _currentHouse.RefreshRouteHighlight();
-                }
-                else
-                {
+                    ClearSelectedHouse();
                     _currentType = InfoPanelType.None;
-                    _currentHouse = null;
-                    this.Visible = false;
+                    Visible = false;
                 }
                 break;
             case InfoPanelType.BusStop:
@@ -92,30 +104,28 @@ public partial class InformationPanel : Control
                 {
                     _currentType = InfoPanelType.None;
                     _currentStop = null;
-                    this.Visible = false;
+                    Visible = false;
                 }
                 break;
         }
     }
 
     /// <summary>
-    /// Unsubscribes from the current bus line's events and refreshes the display.
+    /// Unsubscribes from the current bus line's events.
     /// </summary>
     private void UnsubscribeBusLineEvents()
     {
-        if (_currentLine != null)
+        if (_currentLine != null && IsInstanceValid(_currentLine))
         {
             _currentLine.OnPathChanged -= OnBusLinePathChanged;
             _currentLine.OnDeleted -= OnBusLineDeleted;
         }
-        RefreshBusLineDisplay();
     }
 
     /// <summary>
-	/// If a bus line's path has been changed, will refresh display
-	/// so that bus line data is appropriately updated.
-	/// </summary>
-	private void OnBusLinePathChanged()
+    /// Refreshes the bus line display when its path changes.
+    /// </summary>
+    private void OnBusLinePathChanged()
     {
         if (_currentType == InfoPanelType.BusLine)
         {
@@ -123,33 +133,50 @@ public partial class InformationPanel : Control
         }
     }
 
-
     /// <summary>
-    /// If a bus line is deleted, no longer listens to its events, sets
-    /// _currentLine to null, and causes information panel to disappear.
+    /// Clears the panel when the currently displayed bus line is deleted.
     /// </summary>
     private void OnBusLineDeleted()
     {
         UnsubscribeBusLineEvents();
         _currentType = InfoPanelType.None;
         _currentLine = null;
-        this.Visible = false;
+        Visible = false;
     }
 
+    /// <summary>
+    /// Refreshes the displayed house info and route highlight after house
+    /// commutes are recalculated.
+    /// </summary>
+    private void OnHouseStatusesUpdated()
+    {
+        if (_currentType != InfoPanelType.House) return;
+
+        if (_currentHouse == null || !IsInstanceValid(_currentHouse))
+        {
+            ClearSelectedHouse();
+            _currentType = InfoPanelType.None;
+            Visible = false;
+            return;
+        }
+
+        InfoText.Text = FormatHouseInfo(_currentHouse);
+        HighlightCommute(_currentHouse.CurrentItinerary);
+    }
 
     /// <summary>
-    /// Specifies selected line, listens to its events (deletion, path changes),
-    /// refreshes bus line display.
+    /// Selects and displays a bus line in the information panel.
     /// </summary>
     public void ShowBusLine(BusLine line)
     {
         UnsubscribeBusLineEvents();
         ClearSelectedStop();
+        ClearSelectedHouse();
 
         SelectedBusLine = line;
         _currentType = InfoPanelType.BusLine;
         _currentLine = line;
-        _hideUpgrades();
+        HideUpgrades();
 
         if (line == null || !IsInstanceValid(line)) return;
 
@@ -163,10 +190,11 @@ public partial class InformationPanel : Control
     {
         if (_currentLine == null || !IsInstanceValid(_currentLine)) return;
 
-        this.Visible = true;
-        _editLineBtn.Visible = true;
-        _deleteBtn.Visible = true;
+        Visible = true;
+        if (EditLineBtn != null) EditLineBtn.Visible = true;
+        if (DeleteBtn != null) DeleteBtn.Visible = true;
 
+        ResetTitleColor();
         TitleLabel.Text = _currentLine.ColorName + " " + "busline";
         TitleLabel.AddThemeColorOverride("font_color", _currentLine.Color);
         int stopCount = _currentLine.Path.OfType<BusStop>().Count();
@@ -177,14 +205,13 @@ public partial class InformationPanel : Control
             totalResidents += stop.GetHouseCount();
         }
         InfoText.Text =
-        $"Number of stops: {stopCount}\n\n" +
-        $"Residents served: {totalResidents}\n\n" +
-        $"Time to complete: {_currentLine.TimeToComplete:F2} minutes";
+            $"Number of stops: {stopCount}\n\n" +
+            $"Residents served: {totalResidents}\n\n" +
+            $"Time to complete: {_currentLine.TimeToComplete:F2} minutes";
     }
 
     /// <summary>
-    /// Allows user to edit bus line from the information panel. Indicates to user
-    /// which bus line is currently being edited.
+    /// Enters bus line edit mode for the currently displayed bus line.
     /// </summary>
     public void _onEditLineBtnPressed()
     {
@@ -194,20 +221,18 @@ public partial class InformationPanel : Control
 
         _endBusLineButton.Visible = true;
         _lineEditorStatusLabel.Visible = true;
-        this.Visible = false;
+        Visible = false;
     }
 
     /// <summary>
-    /// Removes bus line from list of existing bus lines using Delete() of
-    /// BusLine class.
+    /// Deletes the currently displayed bus line or bus stop.
     /// </summary>
     public void _onDeleteBtnPressed()
     {
-        this.Visible = false;
+        Visible = false;
 
         if (_currentType == InfoPanelType.BusLine && _currentLine != null)
         {
-            // Delete bus line from level and log the edit for undo/redo.
             var busLineList = GetTree().CurrentScene.GetNode<BusLineList>(Path.BusLineListNode);
             busLineList.DeleteBusLine(_currentLine, undoable: true);
             _currentType = InfoPanelType.None;
@@ -221,64 +246,159 @@ public partial class InformationPanel : Control
         }
     }
 
-    public void ShowHouse(House house, String displayInfo = null)
+    /// <summary>
+    /// Selects a house, highlights its outline and commute route, and displays
+    /// its commute details in the panel.
+    /// </summary>
+    public void ShowHouse(House house)
     {
         UnsubscribeBusLineEvents();
         ClearSelectedStop();
+        ClearSelectedHouse();
+
+        if (house == null || !IsInstanceValid(house)) return;
 
         _currentType = InfoPanelType.House;
         _currentHouse = house;
-        _currentHouseDisplay = displayInfo;
-
         _currentLine = null;
 
-        this.Visible = true;
-        _hideButtons();
-        _hideUpgrades();
+        house.SetSelected(true);
+        HighlightCommute(house.CurrentItinerary);
 
-        TitleLabel.Text = house.BuildingColor + " House";
-        TitleLabel.Modulate = Color.FromString(house.BuildingColor, Colors.White);
-        InfoText.Text = house.GetDisplayInfo();
+        Visible = true;
+        HideActionButtons();
+        HideUpgrades();
+
+        ResetTitleColor();
+        TitleLabel.Text = $"{house.BuildingColor} House";
+        TitleLabel.AddThemeColorOverride(
+            "font_color",
+            Building.BuildingColorPalette.GetValueOrDefault(house.BuildingColor, Colors.White));
+        InfoText.Text = FormatHouseInfo(house);
     }
 
+    /// <summary>
+    /// Selects a bus stop and displays its access count and upgrades.
+    /// </summary>
     public void ShowBusStop(BusStop stop, int count = 0)
     {
         UnsubscribeBusLineEvents();
         ClearSelectedStop();
+        ClearSelectedHouse();
 
         _currentType = InfoPanelType.BusStop;
-        _currentStop = stop;
+        SetCurrentStop(stop);
         _currentStop.SetWalkRadiusPersistence(true);
 
-        this.Visible = true;
+        Visible = true;
 
-        _deleteBtn.Visible = true;
-        _editLineBtn.Visible = false;
+        if (DeleteBtn != null) DeleteBtn.Visible = true;
+        if (EditLineBtn != null) EditLineBtn.Visible = false;
 
         int liveCount = stop.GetHouseCount();
 
+        ResetTitleColor();
         TitleLabel.Text = "Bus Stop";
         InfoText.Text = liveCount + " residents have access to this stop";
 
-        SetCurrentStop(stop);
         UpgradesLabel.Visible = true;
         UpgradesContainer.Visible = true;
         RefreshUpgradeTiles();
     }
 
+    /// <summary>
+    /// Clears the currently selected bus stop and turns off walk radius persistence.
+    /// </summary>
     public void ClearSelectedStop()
     {
-        if (_currentStop != null)
+        if (_currentStop != null && IsInstanceValid(_currentStop))
         {
             _currentStop.SetWalkRadiusPersistence(false);
-            _currentStop = null;
         }
+        SetCurrentStop(null);
+    }
+
+    /// <summary>
+    /// Deselects the currently selected house and clears its outline and route highlight.
+    /// </summary>
+    public void ClearSelectedHouse()
+    {
+        ClearRouteHighlight();
+
+        if (_currentHouse != null && IsInstanceValid(_currentHouse))
+        {
+            _currentHouse.SetSelected(false);
+        }
+        _currentHouse = null;
+    }
+
+    /// <summary>
+    /// Formats a house's bus usage probability, satisfaction emoji, and itinerary
+    /// for display in the information panel.
+    /// </summary>
+    public static string FormatHouseInfo(House house)
+    {
+        if (house.CurrentItinerary == null)
+        {
+            return "No commute available";
+        }
+
+        return $"Bus Usage Probability: {house.BusUsageProbability:P1}\n" +
+               $"Satisfaction: {FormatSatisfactionEmoji(house.ResidentSatisfaction)}\n" +
+               $"Itinerary:\n" +
+               $"Total Time: {house.CurrentItinerary.TotalTimeMinutes:F1} min\n" +
+               $"{string.Join("\n", house.CurrentItinerary.GetDirections())}";
+    }
+
+    /// <summary>
+    /// Maps a resident's satisfaction score (0 to 1) to its display emoji.
+    /// </summary>
+    public static string FormatSatisfactionEmoji(float satisfaction) => satisfaction switch
+    {
+        < GlobalConstants.VeryDissatisfiedThreshold => GlobalConstants.VeryDissatisfiedEmoji,
+        < GlobalConstants.DissatisfiedThreshold => GlobalConstants.DissatisfiedEmoji,
+        < GlobalConstants.NeutralThreshold => GlobalConstants.NeutralEmoji,
+        < GlobalConstants.SatisfiedThreshold => GlobalConstants.SatisfiedEmoji,
+        _ => GlobalConstants.VerySatisfiedEmoji
+    };
+
+    private void HighlightCommute(Commute commute)
+    {
+        ClearRouteHighlight();
+        if (commute == null) return;
+
+        foreach (var segment in commute.Itinerary.OfType<RideSegment>())
+        {
+            if (GodotObject.IsInstanceValid(segment.Line) && segment.Line.Visual != null)
+            {
+                segment.Line.Visual.HighlightPath(segment.GetPathNodes());
+                _highlightedLines.Add(segment.Line);
+            }
+        }
+    }
+
+    private void ClearRouteHighlight()
+    {
+        foreach (var line in _highlightedLines)
+        {
+            if (GodotObject.IsInstanceValid(line) && line.Visual != null)
+            {
+                line.Visual.ClearHighlight();
+            }
+        }
+        _highlightedLines.Clear();
+    }
+
+    private void ResetTitleColor()
+    {
+        TitleLabel.Modulate = Colors.White;
+        TitleLabel.RemoveThemeColorOverride("font_color");
     }
 
     /// <summary>
     /// Hides the upgrades section and stops listening to the current stop.
     /// </summary>
-    private void _hideUpgrades()
+    private void HideUpgrades()
     {
         SetCurrentStop(null);
         UpgradesLabel.Visible = false;
@@ -310,10 +430,9 @@ public partial class InformationPanel : Control
         }
     }
 
-    private void _hideButtons()
+    private void HideActionButtons()
     {
-        if (_editLineBtn != null) _editLineBtn.Visible = false;
-        if (_deleteBtn != null) _deleteBtn.Visible = false;
+        if (EditLineBtn != null) EditLineBtn.Visible = false;
+        if (DeleteBtn != null) DeleteBtn.Visible = false;
     }
-
 }

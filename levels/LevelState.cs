@@ -96,17 +96,20 @@ public partial class LevelState : Node
         }
     }
 
+    public static event Action OnHouseStatusesUpdated;
+
     public static bool IsLevelComplete()
     {
-        return AllHouses.All(house => house.IsChecked);
+        return AllHouses.All(house => house.HasCommute);
     }
 
     public static void UpdateAllHouseStatuses()
     {
         foreach (var house in AllHouses)
         {
-            house.UpdateCheckStatus();
+            house.UpdateCommuteStatus();
         }
+        OnHouseStatusesUpdated?.Invoke();
     }
 
     /// <summary>

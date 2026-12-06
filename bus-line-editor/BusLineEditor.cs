@@ -200,6 +200,7 @@ public partial class BusLineEditor : Node
             LevelState.AllBusLines.Add(_busLineInProgress);
             History.LogEdit(new FinalizeBusLineEdit(_busLineInProgress));
             RefreshAllBusLineVisuals();
+            UpdateAllHouseStatuses();
 
             ResetState();
             SaveGame.SaveCurrentLevel();

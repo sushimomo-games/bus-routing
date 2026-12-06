@@ -25,7 +25,7 @@ public partial class Level : Node2D
         SaveGame.LoadCurrentLevel(this);
 
         DayState.BeginDay(this);
-        DayClock dayClock = GetNode<DayClock>("CanvasLayer/LevelUI/HBoxContainer2/DayClock");
+        DayClock dayClock = GetNode<DayClock>(Path.DayClockNode);
         dayClock.UpdateDayLabel();
         dayClock.DayEndRequested += FinishDay;
 

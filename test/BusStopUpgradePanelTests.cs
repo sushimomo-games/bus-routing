@@ -120,7 +120,7 @@ public class BusStopUpgradePanelTests
         panel.ShowBusStop(stop, 0);
 
         // WHEN: The panel shows a house.
-        panel.ShowHouse(AutoFree(new HouseWithReachableBusStop()), "info");
+        panel.ShowHouse(AutoFree(new HouseWithReachableBusStop()));
 
         // THEN: The upgrades section is hidden.
         AssertBool(GetUpgradesContainer(panel).Visible).IsFalse();
