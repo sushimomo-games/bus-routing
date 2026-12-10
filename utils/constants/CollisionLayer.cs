@@ -4,5 +4,6 @@
 /// </summary>
 public static class CollisionLayer
 {
+    public const uint BusStop = 32;
     public const uint House = 128;
 }

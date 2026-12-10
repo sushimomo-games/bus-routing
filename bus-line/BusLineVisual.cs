@@ -330,13 +330,20 @@ public partial class BusLineVisual : Node2D
 	 }
  }*/
 
-    private bool IsMouseOverBusStop(Vector2 mousePos)
+    private const float ClickTolerance = 10.0f;
+
+    /// <summary>
+    /// Returns true if the mouse is directly over a bus stop's clickable area
+    /// or a house, so those take priority over selecting a bus line underneath.
+    /// </summary>
+    private bool IsMouseOverHigherPriorityTarget(Vector2 mousePos)
     {
         PhysicsPointQueryParameters2D query = new()
         {
             Position = mousePos,
             CollideWithAreas = true,
-            CollideWithBodies = false
+            CollideWithBodies = false,
+            CollisionMask = CollisionLayer.BusStop | CollisionLayer.House
         };
 
         var results = GetWorld2D().DirectSpaceState.IntersectPoint(query);
@@ -345,49 +352,64 @@ public partial class BusLineVisual : Node2D
         {
             var collider = result["collider"].AsGodotObject();
 
-            if (collider is Area2D area && area.GetParent() is BusStop)
+            if (collider is Area2D area && (area.GetParent() is BusStop || area.GetParent() is House))
             {
                 return true;
             }
         }
 
         return false;
-
     }
 
-    /// This is what makes the buslines actually clickable 
+    /// <summary>
+    /// Returns the shortest distance in pixels from a world point to any
+    /// rendered segment of this bus line, or <see cref="float.MaxValue"/> if
+    /// the line has fewer than 2 points.
+    /// </summary>
+    public float GetDistanceToPoint(Vector2 worldPoint)
+    {
+        float minDistance = float.MaxValue;
+        var points = _line.Points;
+
+        for (int i = 0; i < points.Length - 1; i++)
+        {
+            Vector2 closest = Geometry2D.GetClosestPointToSegment(worldPoint, points[i], points[i + 1]);
+            float distance = worldPoint.DistanceTo(closest);
+            if (distance < minDistance)
+            {
+                minDistance = distance;
+            }
+        }
+
+        return minDistance;
+    }
+
+    /// <summary>
+    /// Selects this bus line in the information panel when left-clicked.
+    /// </summary>
     public override void _UnhandledInput(InputEvent @event)
     {
-        // DraftSegment handles clicks in slice mode.
-        if (EditorState.CurrentBusLineCreationStep == BusLineCreationStep.Slicing) return;
+        if (!Visible || GetParent() is not BusLine) return;
+        if (EditorState.CurrentBusLineCreationStep != BusLineCreationStep.NotCreating) return;
+        if (!@event.IsLeftMouseClick()) return;
 
-        if (@event is InputEventMouseButton mouse &&
-            mouse.Pressed &&
-            mouse.ButtonIndex == MouseButton.Left)
+        Vector2 mousePos = GetGlobalMousePosition();
+        if (IsMouseOverHigherPriorityTarget(mousePos)) return;
+
+        float distance = GetDistanceToPoint(mousePos);
+        if (distance >= ClickTolerance) return;
+
+        // When multiple lines run parallel on the same road, only the closest one handles the click.
+        foreach (var otherLine in LevelState.AllBusLines)
         {
-            Vector2 mousePos = GetGlobalMousePosition();
-
-            if (IsMouseOverBusStop(mousePos))
+            if (otherLine == _busLine || otherLine.Visual == null || !otherLine.Visual.Visible) continue;
+            if (otherLine.Visual.GetDistanceToPoint(mousePos) < distance)
             {
                 return;
             }
-
-            for (int i = 0; i < _line.Points.Length - 1; i++)
-            {
-                Vector2 closest =
-                    Geometry2D.GetClosestPointToSegment(
-                        mousePos,
-                        _line.Points[i],
-                        _line.Points[i + 1]);
-
-                if (mousePos.DistanceTo(closest) < 10) /// This measures the distance between the segment of the bus lines and the user's mouse click. 
-                                                       /// if it is less than 10 pixels away then this function will send the information to the InformationPanel and update the information
-                {
-                    GD.Print($"Clicked {_busLine.ColorName}");
-                    LevelState.InformationPanel.ShowBusLine(_busLine);
-                    return;
-                }
-            }
         }
+
+        LevelState.InformationPanel?.ShowBusLine(_busLine);
+        GetViewport().SetInputAsHandled();
     }
 }
