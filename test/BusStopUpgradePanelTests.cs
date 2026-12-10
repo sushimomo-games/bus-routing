@@ -3,6 +3,7 @@ using Godot;
 using static GdUnit4.Assertions;
 
 [TestSuite]
+[RequireGodotRuntime]
 public class BusStopUpgradePanelTests
 {
     private BusLine _line;

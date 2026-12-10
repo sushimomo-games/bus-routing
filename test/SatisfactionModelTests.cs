@@ -5,6 +5,7 @@ using static GdUnit4.Assertions;
 using static GlobalConstants;
 
 [TestSuite]
+[RequireGodotRuntime]
 public class SatisfactionModelTests
 {
     private const float Tolerance = 0.0001f;

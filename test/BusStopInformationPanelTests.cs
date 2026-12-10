@@ -1,12 +1,33 @@
 using GdUnit4;
 using Godot;
+using System.Collections.Generic;
 using System.Linq;
 using static GdUnit4.Assertions;
 
 [TestSuite]
-
+[RequireGodotRuntime]
 public class BusStopInformationPanelTests
 {
+    private readonly List<House> _registeredHouses = [];
+    private InformationPanel _previousPanel;
+
+    [BeforeTest]
+    public void SaveLevelState()
+    {
+        _previousPanel = LevelState.InformationPanel;
+    }
+
+    [AfterTest]
+    public void CleanupLevelState()
+    {
+        foreach (var house in _registeredHouses)
+        {
+            LevelState.AllHouses.Remove(house);
+        }
+        _registeredHouses.Clear();
+        LevelState.InformationPanel = _previousPanel;
+    }
+
     // SCENARIO: There exist two bus stops and four houses. One bus stop is
     // accessible by two houses; a second bus stop is accessible by one house.
     // The fourth house cannot access any bus stop. When the player clicks
@@ -19,21 +40,19 @@ public class BusStopInformationPanelTests
         // GIVEN: Two houses can access a single bus stop. Another house can access a
         // second bus stop. A fourth house cannot access any bus stop.
         var busStopScene = GD.Load<PackedScene>(Path.BusStopScene);
-        var busStop = busStopScene.Instantiate<BusStop>();
-        var otherBusStop = busStopScene.Instantiate<BusStop>();
+        var busStop = AutoFree(busStopScene.Instantiate<BusStop>());
+        var otherBusStop = AutoFree(busStopScene.Instantiate<BusStop>());
 
-        var accessibleHouseOne = new HouseWithReachableBusStop { AccessibleStop = busStop };
-        var accessibleHouseTwo = new HouseWithReachableBusStop { AccessibleStop = busStop };
-        var houseAtOtherStop = new HouseWithReachableBusStop { AccessibleStop = otherBusStop };
-        var houseWithoutAccess = new HouseWithReachableBusStop { AccessibleStop = null };
+        var accessibleHouseOne = AutoFree(new HouseWithReachableBusStop { AccessibleStop = busStop });
+        var accessibleHouseTwo = AutoFree(new HouseWithReachableBusStop { AccessibleStop = busStop });
+        var houseAtOtherStop = AutoFree(new HouseWithReachableBusStop { AccessibleStop = otherBusStop });
+        var houseWithoutAccess = AutoFree(new HouseWithReachableBusStop { AccessibleStop = null });
 
-        LevelState.AllHouses.Add(accessibleHouseOne);
-        LevelState.AllHouses.Add(accessibleHouseTwo);
-        LevelState.AllHouses.Add(houseAtOtherStop);
-        LevelState.AllHouses.Add(houseWithoutAccess);
+        _registeredHouses.AddRange([accessibleHouseOne, accessibleHouseTwo, houseAtOtherStop, houseWithoutAccess]);
+        LevelState.AllHouses.AddRange(_registeredHouses);
 
         var levelUIScene = GD.Load<PackedScene>("res://ui/level-ui/level-ui.tscn");
-        var levelUI = levelUIScene.Instantiate<Control>();
+        var levelUI = AutoFree(levelUIScene.Instantiate<Control>());
         var infoPanel = levelUI.GetNode<InformationPanel>("InformationPanel");
         LevelState.InformationPanel = infoPanel;
         infoPanel.Visible = false;

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using static GdUnit4.Assertions;
 
 [TestSuite]
+[RequireGodotRuntime]
 public class CarRouteTests
 {
     private const float Tolerance = 0.0001f;

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using static GdUnit4.Assertions;
 
 [TestSuite]
+[RequireGodotRuntime]
 public class PathfinderTests
 {
     // SCENARIO: There are two possible routes that the player can take to

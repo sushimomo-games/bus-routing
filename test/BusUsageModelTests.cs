@@ -4,6 +4,7 @@ using static GdUnit4.Assertions;
 using static GlobalConstants;
 
 [TestSuite]
+[RequireGodotRuntime]
 public class BusUsageModelTests
 {
     private const float Tolerance = 0.0001f;

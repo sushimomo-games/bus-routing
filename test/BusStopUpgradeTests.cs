@@ -1,9 +1,11 @@
 using GdUnit4;
 using Godot;
+using System.Collections.Generic;
 using System.Linq;
 using static GdUnit4.Assertions;
 
 [TestSuite]
+[RequireGodotRuntime]
 public class BusStopUpgradeTests
 {
     private const float Tolerance = 0.0001f;
@@ -11,6 +13,8 @@ public class BusStopUpgradeTests
     private BusLine _line;
     private Node _previousLevel;
     private uint _previousBudget;
+    private List<RoadNode> _previousRoadNodes;
+    private List<Node> _previousBusStops;
 
     [Before]
     public void SaveLevelState()
@@ -30,6 +34,8 @@ public class BusStopUpgradeTests
     public void ResetHistory()
     {
         EditorState.History.Clear();
+        _previousRoadNodes = [.. LevelState.AllRoadNodes];
+        _previousBusStops = [.. LevelState.AllBusStops];
     }
 
     [AfterTest]
@@ -38,6 +44,11 @@ public class BusStopUpgradeTests
         LevelState.AllBusLines.Remove(_line);
         _line = null;
         EditorState.History.Clear();
+
+        // Undoing a stop removal registers the restored stop, which is freed
+        // with the test level. Drop it so later tests don't find a freed node.
+        LevelState.AllRoadNodes = _previousRoadNodes;
+        LevelState.AllBusStops = _previousBusStops;
     }
 
     // SCENARIO: The player buys a bench for a stop that is on a bus line.

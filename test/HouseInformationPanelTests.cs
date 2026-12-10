@@ -6,6 +6,7 @@ using System.Linq;
 using static GdUnit4.Assertions;
 
 [TestSuite]
+[RequireGodotRuntime]
 public class HouseInformationPanelTests
 {
     // SCENARIO: There is one possible route from a house to a destination

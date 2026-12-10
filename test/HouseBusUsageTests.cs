@@ -3,6 +3,7 @@ using Godot;
 using static GdUnit4.Assertions;
 
 [TestSuite]
+[RequireGodotRuntime]
 public class HouseBusUsageTests
 {
     private const float Tolerance = 0.0001f;
