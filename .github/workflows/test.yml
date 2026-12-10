@@ -16,6 +16,8 @@ jobs:
       - name: Run GdUnit4 Tests
         uses: godot-gdunit-labs/gdUnit4-action@v1
         with:
-          godot-version: '4.5'
+          godot-version: '4.7.2'
           godot-net: true
+          dotnet-version: 'net10.0'
+          version: 'installed'
           paths: 'res://test'

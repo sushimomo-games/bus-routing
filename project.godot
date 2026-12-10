@@ -30,6 +30,10 @@ project/assembly_name="bus-routing"
 
 enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")
 
+[gdunit4]
+
+ui/toolbar/run_overall=true
+
 [input]
 
 ui_text_delete={

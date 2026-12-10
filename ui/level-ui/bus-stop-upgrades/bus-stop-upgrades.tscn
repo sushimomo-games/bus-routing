@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://1ck2k67ckw56"]
+
+[ext_resource type="Script" uid="uid://qmlp8mykfx18" path="res://ui/level-ui/bus-stop-upgrades/BusStopUpgrades.cs" id="1_script"]
+[ext_resource type="PackedScene" path="res://ui/level-ui/upgrade-tile/upgrade-tile.tscn" id="2_tile"]
+
+[node name="BusStopUpgrades" type="VBoxContainer" unique_id=1380242176]
+visible = false
+theme_override_constants/separation = 5
+script = ExtResource("1_script")
+
+[node name="UpgradesLabel" type="Label" parent="." unique_id=1592601469]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 20
+text = "Upgrades"
+
+[node name="UpgradesContainer" type="HBoxContainer" parent="." unique_id=1947518535]
+layout_mode = 2
+
+[node name="BenchTile" parent="UpgradesContainer" unique_id=1987992384 instance=ExtResource("2_tile")]
+layout_mode = 2
+
+[node name="RoofTile" parent="UpgradesContainer" unique_id=1554727789 instance=ExtResource("2_tile")]
+layout_mode = 2
+Upgrade = 1

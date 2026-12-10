@@ -39,19 +39,22 @@ public class BusStopInformationPanelTests
         infoPanel.Visible = false;
 
         // WHEN: The user clicks on the bus stop which is accessible by two houses.
-        var click = new InputEventMouseButton
-        {
-            ButtonIndex = MouseButton.Left,
-            Pressed = true
-        };
-
+        // The stop only opens the panel on release, so send a press then a release.
         var busStopArea = busStop.GetNode<Area2D>("BusStopArea");
-        busStopArea.EmitSignal(
-            CollisionObject2D.SignalName.InputEvent,
-            busStop,
-            click,
-            0L
-        );
+        foreach (bool pressed in new[] { true, false })
+        {
+            var click = new InputEventMouseButton
+            {
+                ButtonIndex = MouseButton.Left,
+                Pressed = pressed
+            };
+            busStopArea.EmitSignal(
+                CollisionObject2D.SignalName.InputEvent,
+                busStop,
+                click,
+                0L
+            );
+        }
 
         // THEN: The information panel will be populated with the accurate
         // house count for that specific bus stop.

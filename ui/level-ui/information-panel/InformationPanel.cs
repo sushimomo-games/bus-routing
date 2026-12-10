@@ -15,15 +15,13 @@ public partial class InformationPanel : Control
     private Button _editLineBtn;
     private Button _endBusLineButton;
     private Label _lineEditorStatusLabel;
-    private Label _upgradesLabel;
-    private Control _upgradesContainer;
+    private BusStopUpgrades _upgrades;
 
     private Label TitleLabel => _titleLabel ??= GetNode<Label>("VBoxContainer/TitleLabel");
     private Label InfoText => _infoText ??= GetNode<Label>("VBoxContainer/InfoText");
     private Button EditLineBtn => _editLineBtn ??= GetNodeOrNull<Button>("VBoxContainer/EditBtn");
     private Button DeleteBtn => _deleteBtn ??= GetNodeOrNull<Button>("VBoxContainer/DeleteBtn");
-    private Label UpgradesLabel => _upgradesLabel ??= GetNode<Label>("VBoxContainer/UpgradesLabel");
-    private Control UpgradesContainer => _upgradesContainer ??= GetNode<Control>("VBoxContainer/UpgradesContainer");
+    private BusStopUpgrades Upgrades => _upgrades ??= GetNode<BusStopUpgrades>("VBoxContainer/BusStopUpgrades");
 
     private BusLine _currentLine;
     private BusStop _currentStop;
@@ -98,12 +96,12 @@ public partial class InformationPanel : Control
                 {
                     int liveCount = _currentStop.GetHouseCount();
                     InfoText.Text = liveCount + " residents have access to this stop";
-                    RefreshUpgradeTiles();
                 }
                 else
                 {
                     _currentType = InfoPanelType.None;
                     _currentStop = null;
+                    Upgrades.Clear();
                     Visible = false;
                 }
                 break;
@@ -176,7 +174,6 @@ public partial class InformationPanel : Control
         SelectedBusLine = line;
         _currentType = InfoPanelType.BusLine;
         _currentLine = line;
-        HideUpgrades();
 
         if (line == null || !IsInstanceValid(line)) return;
 
@@ -242,6 +239,7 @@ public partial class InformationPanel : Control
             var deletor = _currentStop.GetNodeOrNull<BusStopDeletor>("Deletor");
             deletor?.DeleteBusStop();
             _currentStop = null;
+            Upgrades.Clear();
             _currentType = InfoPanelType.None;
         }
     }
@@ -267,7 +265,6 @@ public partial class InformationPanel : Control
 
         Visible = true;
         HideActionButtons();
-        HideUpgrades();
 
         ResetTitleColor();
         TitleLabel.Text = $"{house.BuildingColor} House";
@@ -287,7 +284,7 @@ public partial class InformationPanel : Control
         ClearSelectedHouse();
 
         _currentType = InfoPanelType.BusStop;
-        SetCurrentStop(stop);
+        _currentStop = stop;
         _currentStop.SetWalkRadiusPersistence(true);
 
         Visible = true;
@@ -301,13 +298,12 @@ public partial class InformationPanel : Control
         TitleLabel.Text = "Bus Stop";
         InfoText.Text = liveCount + " residents have access to this stop";
 
-        UpgradesLabel.Visible = true;
-        UpgradesContainer.Visible = true;
-        RefreshUpgradeTiles();
+        Upgrades.ShowStop(stop);
     }
 
     /// <summary>
-    /// Clears the currently selected bus stop and turns off walk radius persistence.
+    /// Clears the currently selected bus stop, turns off walk radius persistence,
+    /// and hides its upgrades.
     /// </summary>
     public void ClearSelectedStop()
     {
@@ -315,7 +311,8 @@ public partial class InformationPanel : Control
         {
             _currentStop.SetWalkRadiusPersistence(false);
         }
-        SetCurrentStop(null);
+        _currentStop = null;
+        Upgrades.Clear();
     }
 
     /// <summary>
@@ -381,41 +378,6 @@ public partial class InformationPanel : Control
     {
         TitleLabel.Modulate = Colors.White;
         TitleLabel.RemoveThemeColorOverride("font_color");
-    }
-
-    /// <summary>
-    /// Hides the upgrades section and stops listening to the current stop.
-    /// </summary>
-    private void HideUpgrades()
-    {
-        SetCurrentStop(null);
-        UpgradesLabel.Visible = false;
-        UpgradesContainer.Visible = false;
-    }
-
-    /// <summary>
-    /// Moves the UpgradesChanged subscription to the given stop, so the tiles
-    /// refresh when an upgrade is bought or undone while the panel is open.
-    /// </summary>
-    private void SetCurrentStop(BusStop stop)
-    {
-        if (_currentStop != null && IsInstanceValid(_currentStop))
-        {
-            _currentStop.UpgradesChanged -= RefreshUpgradeTiles;
-        }
-        _currentStop = stop;
-        if (_currentStop != null)
-        {
-            _currentStop.UpgradesChanged += RefreshUpgradeTiles;
-        }
-    }
-
-    private void RefreshUpgradeTiles()
-    {
-        foreach (var tile in UpgradesContainer.GetChildren().OfType<UpgradeTile>())
-        {
-            tile.ShowStop(_currentStop);
-        }
     }
 
     private void HideActionButtons()

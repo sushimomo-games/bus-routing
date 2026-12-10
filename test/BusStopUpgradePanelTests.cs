@@ -49,7 +49,7 @@ public class BusStopUpgradePanelTests
         panel.ShowBusStop(stop, 0);
 
         // THEN: The upgrades section is visible with both tiles unchecked and clickable.
-        AssertBool(GetUpgradesContainer(panel).Visible).IsTrue();
+        AssertBool(GetUpgradesSection(panel).Visible).IsTrue();
         foreach (var upgrade in new[] { BusStopUpgrade.Bench, BusStopUpgrade.Roof })
         {
             AssertBool(GetCheckBox(panel, upgrade).ButtonPressed).IsFalse();
@@ -123,7 +123,7 @@ public class BusStopUpgradePanelTests
         panel.ShowHouse(AutoFree(new HouseWithReachableBusStop()));
 
         // THEN: The upgrades section is hidden.
-        AssertBool(GetUpgradesContainer(panel).Visible).IsFalse();
+        AssertBool(GetUpgradesSection(panel).Visible).IsFalse();
     }
 
     // SCENARIO: The player undoes an upgrade while its stop is shown.
@@ -167,11 +167,11 @@ public class BusStopUpgradePanelTests
         return panel;
     }
 
-    private static Control GetUpgradesContainer(InformationPanel panel) =>
-        panel.GetNode<Control>("VBoxContainer/UpgradesContainer");
+    private static BusStopUpgrades GetUpgradesSection(InformationPanel panel) =>
+        panel.GetNode<BusStopUpgrades>("VBoxContainer/BusStopUpgrades");
 
     private static UpgradeTile GetTile(InformationPanel panel, BusStopUpgrade upgrade) =>
-        panel.GetNode<UpgradeTile>($"VBoxContainer/UpgradesContainer/{upgrade}Tile");
+        GetUpgradesSection(panel).GetNode<UpgradeTile>($"UpgradesContainer/{upgrade}Tile");
 
     private static CheckBox GetCheckBox(InformationPanel panel, BusStopUpgrade upgrade) =>
         GetTile(panel, upgrade).GetNode<CheckBox>("VBoxContainer/CheckBox");

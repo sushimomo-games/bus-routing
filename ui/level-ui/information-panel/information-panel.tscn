@@ -2,7 +2,7 @@
 
 [ext_resource type="Theme" uid="uid://bbd7hepk2p0vf" path="res://assets/ui-theme.tres" id="1_rwpx1"]
 [ext_resource type="Script" uid="uid://bydjv6i8bntvn" path="res://ui/level-ui/information-panel/InformationPanel.cs" id="2_rwpx1"]
-[ext_resource type="PackedScene" path="res://ui/level-ui/upgrade-tile/upgrade-tile.tscn" id="3_xg7dp"]
+[ext_resource type="PackedScene" path="res://ui/level-ui/bus-stop-upgrades/bus-stop-upgrades.tscn" id="3_xg7dp"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v72kp"]
 content_margin_left = 2.0
@@ -52,20 +52,5 @@ size_flags_horizontal = 4
 theme_override_constants/h_separation = 10
 text = "Delete"
 
-[node name="UpgradesLabel" type="Label" parent="VBoxContainer" unique_id=314200418]
-visible = false
+[node name="BusStopUpgrades" parent="VBoxContainer" unique_id=314200418 instance=ExtResource("3_xg7dp")]
 layout_mode = 2
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 20
-text = "Upgrades"
-
-[node name="UpgradesContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=852962050]
-visible = false
-layout_mode = 2
-
-[node name="BenchTile" parent="VBoxContainer/UpgradesContainer" unique_id=295605266 instance=ExtResource("3_xg7dp")]
-layout_mode = 2
-
-[node name="RoofTile" parent="VBoxContainer/UpgradesContainer" unique_id=1081879951 instance=ExtResource("3_xg7dp")]
-layout_mode = 2
-Upgrade = 1
