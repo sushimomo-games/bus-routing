@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dl2b34xan3xs4"
-path="res://.godot/imported/briefcase.png-96ac2b0aa4e0166ebdfe8fec1a182f04.ctex"
+uid="uid://dj2f0o0u1jk17"
+path="res://.godot/imported/house-nm.png-3afd849adbfc5a9505b449dcf484e2a8.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/briefcase.png"
-dest_files=["res://.godot/imported/briefcase.png-96ac2b0aa4e0166ebdfe8fec1a182f04.ctex"]
+source_file="res://assets/imgs/normal-maps/house-nm.png"
+dest_files=["res://.godot/imported/house-nm.png-3afd849adbfc5a9505b449dcf484e2a8.ctex"]
 
 [params]
 

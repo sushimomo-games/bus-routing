@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://btvj3err7vmtr"
-path="res://.godot/imported/bus-stop.png-11c0fd3b7701f4414e3a6a401d7eaa8f.ctex"
+uid="uid://dcxlhuxiecxo4"
+path="res://.godot/imported/circle.svg-e782c03f40c6e5432559e78e677dbfca.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/bus-stop.png"
-dest_files=["res://.godot/imported/bus-stop.png-11c0fd3b7701f4414e3a6a401d7eaa8f.ctex"]
+source_file="res://assets/imgs/circle.svg"
+dest_files=["res://.godot/imported/circle.svg-e782c03f40c6e5432559e78e677dbfca.ctex"]
 
 [params]
 
@@ -38,3 +38,6 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
+svg/scale=1.0
+editor/scale_with_editor_scale=false
+editor/convert_colors_with_editor_theme=false

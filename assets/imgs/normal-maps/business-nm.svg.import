@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b00hifirxyl02"
-path="res://.godot/imported/check.svg-9c7e7562c4d606021ec44f03877a3d74.ctex"
+uid="uid://b7a5gpfs1hk7j"
+path="res://.godot/imported/business-nm.svg-8f005aed8c2ea086a4e940cc0ae5754c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/check.svg"
-dest_files=["res://.godot/imported/check.svg-9c7e7562c4d606021ec44f03877a3d74.ctex"]
+source_file="res://assets/imgs/normal-maps/business-nm.svg"
+dest_files=["res://.godot/imported/business-nm.svg-8f005aed8c2ea086a4e940cc0ae5754c.ctex"]
 
 [params]
 

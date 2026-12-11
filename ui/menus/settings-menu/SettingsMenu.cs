@@ -2,12 +2,15 @@ using Godot;
 using System;
 using System.Threading.Tasks.Dataflow;
 
-
+/// <summary>
+/// This script is to be attached to the SettingsMenu node.
+/// It handles the functionality of the settings menu, including audio adjustment,
+/// exiting the game, and resetting the saved state of the game.
+/// </summary>
 public partial class SettingsMenu : PanelContainer
 {
     private Button _closeMenuButton, _exitGameButton, _resetButton;
     public static Slider _audioAdjust;
-
 
     public override void _Ready()
     {
@@ -26,7 +29,6 @@ public partial class SettingsMenu : PanelContainer
         _audioAdjust.Value = Mathf.InverseLerp(-20.0f, 7.0f, SoundManager.Instance.SoundEffectVolume) * 100.0f;
 
     }
-
 
     public override void _Input(InputEvent @event)
     {

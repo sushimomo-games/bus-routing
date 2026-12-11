@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://djeeplkc1q7w0"
-path="res://.godot/imported/business.svg-fb8bd44b21f63802f491db9d580c2be4.ctex"
+uid="uid://dl2b34xan3xs4"
+path="res://.godot/imported/briefcase.png-59171d7dec3169c3752df31daebede8f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/business.svg"
-dest_files=["res://.godot/imported/business.svg-fb8bd44b21f63802f491db9d580c2be4.ctex"]
+source_file="res://assets/imgs/briefcase.png"
+dest_files=["res://.godot/imported/briefcase.png-59171d7dec3169c3752df31daebede8f.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

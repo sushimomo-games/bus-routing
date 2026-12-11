@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://duemgd3xvq2rv"
-path="res://.godot/imported/slice.svg-960d49675d1759ea0b305188e3cc4b05.ctex"
+uid="uid://cqawfm0pi26ew"
+path="res://.godot/imported/house.png-a5f2b05211439afc4155676b24d698dd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/slice.svg"
-dest_files=["res://.godot/imported/slice.svg-960d49675d1759ea0b305188e3cc4b05.ctex"]
+source_file="res://assets/imgs/buildings/house.png"
+dest_files=["res://.godot/imported/house.png-a5f2b05211439afc4155676b24d698dd.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

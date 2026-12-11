@@ -1,7 +1,13 @@
+/// <summary>
+/// A class for generating deterministic random numbers.
+/// </summary>
 public static class DeterministicRoll
 {
     /// <summary>
     /// Returns a stable value in [0, 1) for a given house and day.
+    /// Hashes the houseId and day together to produce a unique value for each
+    /// combination. This is useful for generating "random" values that should
+    /// be consistent across game sessions.
     /// </summary>
     public static double Roll(uint houseId, int day)
     {
