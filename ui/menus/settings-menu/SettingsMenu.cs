@@ -5,7 +5,7 @@ using System.Threading.Tasks.Dataflow;
 
 public partial class SettingsMenu : PanelContainer
 {
-    private Button _closeMenuButton, _exitGameButton, _saveButton, _resetButton;
+    private Button _closeMenuButton, _exitGameButton, _resetButton;
     public static Slider _audioAdjust;
 
 
@@ -15,13 +15,11 @@ public partial class SettingsMenu : PanelContainer
 
         _audioAdjust = GetNode<Slider>("SettingsVBox/VolumeContainer/VolumeSlider");
         _exitGameButton = GetNode<Button>("SettingsVBox/ExitGameButton");
-        _saveButton = GetNode<Button>("SettingsVBox/SaveButton");
         _resetButton = GetNode<Button>("SettingsVBox/ResetButton");
         _closeMenuButton = GetNode<Button>("SettingsVBox/CloseMenuButton");
 
         _audioAdjust.ValueChanged += _onAudioLevelChanged;
         _exitGameButton.Pressed += _onExitGameButtonPressed;
-        _saveButton.Pressed += _onSaveButtonPressed;
         _resetButton.Pressed += _onResetButtonPressed;
         _closeMenuButton.Pressed += _onCloseMenuButtonPressed;
 
@@ -74,19 +72,6 @@ public partial class SettingsMenu : PanelContainer
     {
         Hide();
         GetTree().Paused = false;
-    }
-
-    public void _onSaveButtonPressed()
-    {
-        if (SaveGame.SaveCurrentLevel())
-        {
-            SaveSettings.SavePlayerSettings(SoundManager.Instance.SoundEffectVolume);
-            GD.Print("Level saved.");
-        }
-        else
-        {
-            GD.PushError("Could not save the level.");
-        }
     }
 
     public void _onResetButtonPressed()
