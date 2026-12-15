@@ -47,6 +47,11 @@ public abstract partial class Building : Node2D
     public bool IsSelected => _isSelected;
 
     /// <summary>
+    /// The building's un-dimmed palette color.
+    /// </summary>
+    public Color BaseColor => BuildingColorPalette.GetValueOrDefault(_selectedColorName, Colors.White);
+
+    /// <summary>
     /// Gets the bus stop node that this building can reach.
     /// Returns null if no bus stop is currently in range.
     /// </summary>

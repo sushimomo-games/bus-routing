@@ -37,6 +37,8 @@ public partial class Level : Node2D
         };
         autoSaveTimer.Timeout += OnAutoSaveTimeout;
         AddChild(autoSaveTimer);
+
+        EditorState.OnCreationStepChanged += BusLineEditDimmer.Refresh;
     }
 
     private void OnAutoSaveTimeout()
@@ -72,6 +74,9 @@ public partial class Level : Node2D
 
     public override void _ExitTree()
     {
+        EditorState.OnCreationStepChanged -= BusLineEditDimmer.Refresh;
+        BusLineEditDimmer.Reset();
+
         LevelState.AllBusLines.Clear();
         LevelState.AllHouses.Clear();
         LevelState.AllDestinations.Clear();

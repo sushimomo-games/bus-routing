@@ -104,6 +104,7 @@ public partial class BusLineEditor : Node
 
         DraftLineSegments.Add(newSegment);
         _activeSegment = newSegment;
+        BusLineEditDimmer.Refresh();
     }
 
     /// <summary>
@@ -153,6 +154,7 @@ public partial class BusLineEditor : Node
                 _activeSegment.Append(nextNode);
             CheckAndMergeSegments();
         });
+        BusLineEditDimmer.Refresh();
 
         var newActiveNode = _isEditingFromStart ? _activeSegment.FirstNode : _activeSegment.LastNode;
 
@@ -327,6 +329,7 @@ public partial class BusLineEditor : Node
         _isEditingFromStart = _activeSegment.FirstNode == clickedNode;
 
         BeginMouseTrackingLineAt(clickedNode, busLine.Color);
+        BusLineEditDimmer.Refresh();
     }
 
     /// <summary>
@@ -419,6 +422,7 @@ public partial class BusLineEditor : Node
         EditorState.ActiveTool = EditorTool.None;
         _isEditingFromStart = false;
         DraftHistory.Clear();
+        BusLineEditDimmer.Refresh();
     }
 
     /// <summary>
@@ -545,6 +549,7 @@ public partial class BusLineEditor : Node
 
             if (_activeSegment == segment) _activeSegment = DraftLineSegments.LastOrDefault();
         }, (before, after) => new SliceEdit(before, after));
+        BusLineEditDimmer.Refresh();
     }
 
     /// <summary>
@@ -599,6 +604,8 @@ public partial class BusLineEditor : Node
         // Undoing a slice keeps slice mode on.
         if (_activeSegment != null && CurrentBusLineCreationStep != Slicing)
             CurrentBusLineCreationStep = PausedCreation;
+
+        BusLineEditDimmer.Refresh();
     }
 
     /// <summary>

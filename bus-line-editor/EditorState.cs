@@ -32,11 +32,23 @@ public enum BusLineCreationStep
 /// </summary>
 public partial class EditorState : Node
 {
+    /// <summary>
+    /// Fired whenever <see cref="CurrentBusLineCreationStep"/> changes.
+    /// </summary>
+    public static event System.Action OnCreationStepChanged;
+
     private static BusLineCreationStep? _currentBusLineCreationStep = BusLineCreationStep.NotCreating;
     public static BusLineCreationStep? CurrentBusLineCreationStep
     {
         get => _currentBusLineCreationStep;
-        set => _currentBusLineCreationStep = value;
+        set
+        {
+            if (_currentBusLineCreationStep == value)
+                return;
+
+            _currentBusLineCreationStep = value;
+            OnCreationStepChanged?.Invoke();
+        }
     }
 
     private static EditorTool _activeTool = EditorTool.None;

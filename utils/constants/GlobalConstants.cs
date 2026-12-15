@@ -178,4 +178,15 @@ public static class GlobalConstants
     /// </summary>
     public const string VerySatisfiedEmoji = "😄";
 
+    /// <summary>
+    /// Brightness multiplier applied to dimmed buildings and other bus lines
+    /// while creating or editing a bus line (0 = black, 1 = full brightness).
+    /// </summary>
+    public const float EditDimBrightness = 0.6f;
+
+    /// <summary>
+    /// Duration in seconds for the smooth fade when entering, updating, or
+    /// exiting bus line edit dimming.
+    /// </summary>
+    public const float EditDimFadeDurationSeconds = 0.15f;
 }
