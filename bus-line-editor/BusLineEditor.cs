@@ -440,6 +440,8 @@ public partial class BusLineEditor : Node
         CurrentLevel.AddChild(_busLineInProgress);
 
         _creatingNewLineLabel.Text = $"● Creating {_busLineInProgress.ColorName} Line";
+        _creatingNewLineLabel.Visible = true;
+        CurrentLevel.GetNode<Button>(EndBusLineButtonNode).Visible = true;
 
         StartNewSegment(startNode);
         _activeSegment = DraftLineSegments.Last();

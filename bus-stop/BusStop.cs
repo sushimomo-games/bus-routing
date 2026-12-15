@@ -17,6 +17,7 @@ public partial class BusStop : RoadNode
     private bool _chargeRemovalCost = true;
 
     private Vector2 _mousePressPosition;
+    private bool _isLeftButtonPressed = false;
     private const float DragThreshold = 10.0f;
 
     /// <summary>
@@ -158,6 +159,29 @@ public partial class BusStop : RoadNode
     }
 
 
+    public override void _Input(InputEvent @event)
+    {
+        if (!_isLeftButtonPressed)
+            return;
+
+        if (@event is InputEventMouseButton mouseButton
+            && mouseButton.ButtonIndex == MouseButton.Left
+            && !mouseButton.Pressed)
+        {
+            _isLeftButtonPressed = false;
+            return;
+        }
+
+        if (@event is InputEventMouseMotion mouseMotion
+            && EditorState.CurrentBusLineCreationStep == BusLineCreationStep.NotCreating
+            && _mousePressPosition.DistanceTo(mouseMotion.Position) > DragThreshold)
+        {
+            _isLeftButtonPressed = false;
+            BusLineEditor.StartBusLineCreation(this);
+            GetViewport().SetInputAsHandled();
+        }
+    }
+
     /// <summary>
     /// Counts how many houses are able to access bus stop.
     /// Uses ReachableBusStop to check which houses are in radius of current Bus Stop.
@@ -174,9 +198,11 @@ public partial class BusStop : RoadNode
             if (mouseEvent.Pressed)
             {
                 _mousePressPosition = mouseEvent.Position;
+                _isLeftButtonPressed = true;
             }
             else
             {
+                _isLeftButtonPressed = false;
                 float distance = _mousePressPosition.DistanceTo(mouseEvent.Position);
 
                 if (distance <= DragThreshold)

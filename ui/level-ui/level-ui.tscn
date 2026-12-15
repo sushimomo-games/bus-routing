@@ -3,7 +3,6 @@
 [ext_resource type="Script" uid="uid://cuau4qy5dcr7l" path="res://ui/level-ui/LevelUI.cs" id="1_1jth6"]
 [ext_resource type="PackedScene" uid="uid://dkglf58b8n1vu" path="res://ui/buttons/add-stops/add-stop.tscn" id="2_2q8no"]
 [ext_resource type="PackedScene" uid="uid://dm03db6ue8d77" path="res://ui/level-ui/information-panel/information-panel.tscn" id="2_36y1v"]
-[ext_resource type="PackedScene" uid="uid://dc2ns6w7uxuiu" path="res://ui/buttons/add-line/add-line-button.tscn" id="4_hn6xl"]
 [ext_resource type="PackedScene" uid="uid://cqtxsdj4bg4xn" path="res://ui/error-message/error-message.tscn" id="5_ftjap"]
 [ext_resource type="Script" uid="uid://cm0i2ufxmquap" path="res://ui/level-ui/BudgetLabel.cs" id="6_07au4"]
 [ext_resource type="Script" uid="uid://bxwc5v3pghdtw" path="res://ui/buttons/EndBusLineButton.cs" id="8_te10w"]
@@ -117,12 +116,6 @@ theme = SubResource("Theme_hn6xl")
 alignment = 1
 
 [node name="AddStop" parent="ToolBarContainer" unique_id=1590595599 instance=ExtResource("2_2q8no")]
-custom_minimum_size = Vector2(90, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-
-[node name="AddLineButton" parent="ToolBarContainer" unique_id=1060095780 instance=ExtResource("4_hn6xl")]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_horizontal = 3
