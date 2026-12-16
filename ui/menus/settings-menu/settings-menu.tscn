@@ -1,100 +1,186 @@
 [gd_scene format=3 uid="uid://jofckxx88jrf"]
 
 [ext_resource type="Script" uid="uid://c8a3fyhw73emf" path="res://ui/menus/settings-menu/SettingsMenu.cs" id="1_settings"]
+[ext_resource type="PackedScene" path="res://ui/hover-color-transition/hover-color-transition.tscn" id="2_hover_color"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_settings"]
-bg_color = Color(0.5689727, 0.56897277, 0.56897265, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_unfilled"]
-content_margin_top = 5.0
-content_margin_bottom = 5.0
-bg_color = Color(0.2, 0.2, 0.2, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_filled"]
-bg_color = Color(1, 1, 1, 1)
+content_margin_left = 20.0
+content_margin_top = 18.0
+content_margin_right = 20.0
+content_margin_bottom = 20.0
+bg_color = Color(1, 1, 1, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.75, 0.77, 0.8, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_normal"]
 bg_color = Color(1, 1, 1, 0)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_hover"]
-bg_color = Color(0.45, 0.45, 0.45, 0.6)
+bg_color = Color(0.92, 0.93, 0.95, 1)
 
-[node name="SettingsMenu" type="PanelContainer" unique_id=942079224]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_unfilled"]
+content_margin_top = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.86, 0.88, 0.91, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_filled"]
+bg_color = Color(0.22, 0.45, 0.85, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_reset_normal"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.22, 0.26, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_reset_hover"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.92, 0.93, 0.95, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.22, 0.26, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_exit_normal"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.84, 0.24, 0.24, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_exit_hover"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.74, 0.18, 0.18, 1)
+
+[node name="SettingsMenu" type="Control" unique_id=942079224]
 process_mode = 3
-custom_minimum_size = Vector2(300, 300)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_settings")
+
+[node name="Backdrop" type="ColorRect" parent="." unique_id=1918273651]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.1, 0.14, 0.45)
+
+[node name="SettingsPanel" type="PanelContainer" parent="." unique_id=1918273652]
+custom_minimum_size = Vector2(340, 0)
+layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -150.0
-offset_top = -150.0
-offset_right = 150.0
-offset_bottom = 150.0
+offset_left = -170.0
+offset_top = -140.0
+offset_right = 170.0
+offset_bottom = 140.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_settings")
-script = ExtResource("1_settings")
 
-[node name="SettingsVBox" type="VBoxContainer" parent="." unique_id=1646172931]
+[node name="SettingsVBox" type="VBoxContainer" parent="SettingsPanel" unique_id=1646172931]
 layout_mode = 2
-theme_override_constants/separation = 15
+theme_override_constants/separation = 14
 
-[node name="HeaderRow" type="HBoxContainer" parent="SettingsVBox" unique_id=1918273645]
-layout_mode = 2
-
-[node name="LeftSpacer" type="Control" parent="SettingsVBox/HeaderRow" unique_id=1918273646]
-custom_minimum_size = Vector2(28, 28)
+[node name="HeaderRow" type="HBoxContainer" parent="SettingsPanel/SettingsVBox" unique_id=1918273645]
 layout_mode = 2
 
-[node name="SettingsTitle" type="Label" parent="SettingsVBox/HeaderRow" unique_id=89440571]
+[node name="SettingsTitle" type="Label" parent="SettingsPanel/SettingsVBox/HeaderRow" unique_id=89440571]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 31
+theme_override_colors/font_color = Color(0.12, 0.14, 0.18, 1)
+theme_override_font_sizes/font_size = 24
 text = "Settings"
-horizontal_alignment = 1
 
-[node name="CloseMenuButton" type="Button" parent="SettingsVBox/HeaderRow" unique_id=1860696736]
+[node name="CloseMenuButton" type="Button" parent="SettingsPanel/SettingsVBox/HeaderRow" unique_id=1860696736]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 size_flags_vertical = 0
+theme_override_colors/font_color = Color(0.35, 0.38, 0.43, 1)
+theme_override_colors/font_hover_color = Color(0.12, 0.14, 0.18, 1)
 theme_override_font_sizes/font_size = 18
 theme_override_styles/normal = SubResource("StyleBoxFlat_close_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_close_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_close_hover")
 text = "×"
 
-[node name="VolumeContainer" type="VBoxContainer" parent="SettingsVBox" unique_id=1804537333]
+[node name="HeaderDivider" type="HSeparator" parent="SettingsPanel/SettingsVBox" unique_id=1918273647]
 layout_mode = 2
 
-[node name="VolumeLabel" type="Label" parent="SettingsVBox/VolumeContainer" unique_id=2131225392]
+[node name="VolumeContainer" type="VBoxContainer" parent="SettingsPanel/SettingsVBox" unique_id=1804537333]
 layout_mode = 2
-text = "Volume Adjustment"
-horizontal_alignment = 1
+theme_override_constants/separation = 8
 
-[node name="VolumeSlider" type="HSlider" parent="SettingsVBox/VolumeContainer" unique_id=422466666]
-custom_minimum_size = Vector2(200, 0)
+[node name="VolumeHeaderRow" type="HBoxContainer" parent="SettingsPanel/SettingsVBox/VolumeContainer" unique_id=1918273648]
 layout_mode = 2
-size_flags_horizontal = 4
+
+[node name="VolumeLabel" type="Label" parent="SettingsPanel/SettingsVBox/VolumeContainer/VolumeHeaderRow" unique_id=2131225392]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.22, 0.25, 0.3, 1)
+theme_override_font_sizes/font_size = 15
+text = "Volume"
+
+[node name="VolumeValueLabel" type="Label" parent="SettingsPanel/SettingsVBox/VolumeContainer/VolumeHeaderRow" unique_id=1918273649]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.38, 0.43, 1)
+theme_override_font_sizes/font_size = 15
+text = "50%"
+
+[node name="VolumeSlider" type="HSlider" parent="SettingsPanel/SettingsVBox/VolumeContainer" unique_id=422466666]
+layout_mode = 2
 theme_override_styles/slider = SubResource("StyleBoxFlat_unfilled")
 theme_override_styles/grabber_area = SubResource("StyleBoxFlat_filled")
 theme_override_styles/grabber_area_highlight = SubResource("StyleBoxFlat_filled")
 value = 50.0
 
-[node name="ResetButton" type="Button" parent="SettingsVBox" unique_id=1130396419]
-custom_minimum_size = Vector2(60, 30)
+[node name="FooterDivider" type="HSeparator" parent="SettingsPanel/SettingsVBox" unique_id=1918273650]
 layout_mode = 2
-size_flags_horizontal = 4
-text = "Reset"
-autowrap_mode = 3
-autowrap_trim_flags = 0
 
-[node name="ExitGameButton" type="Button" parent="SettingsVBox" unique_id=1717866223]
-custom_minimum_size = Vector2(50, 30)
+[node name="ResetButton" type="Button" parent="SettingsPanel/SettingsVBox" unique_id=1130396419]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
-size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.12, 0.14, 0.18, 1)
+theme_override_colors/font_hover_color = Color(0.12, 0.14, 0.18, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_reset_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_reset_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_reset_hover")
+text = "Reset Level"
+
+[node name="HoverColorTransition" parent="SettingsPanel/SettingsVBox/ResetButton" instance=ExtResource("2_hover_color")]
+
+[node name="ExitGameButton" type="Button" parent="SettingsPanel/SettingsVBox" unique_id=1717866223]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_exit_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_exit_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_exit_hover")
 text = "Exit Game"
+
+[node name="HoverColorTransition" parent="SettingsPanel/SettingsVBox/ExitGameButton" instance=ExtResource("2_hover_color")]
