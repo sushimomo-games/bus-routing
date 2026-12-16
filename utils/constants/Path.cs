@@ -19,7 +19,8 @@ public static class Path
     // Nodes
     public const string ErrorMessageNode = "CanvasLayer/LevelUI/ErrorMessage";
     public const string BusLineListNode = "CanvasLayer/LevelUI/BusLinesListContainer/BusLineList";
-    public const string LineEditorStatusLabelNode = "CanvasLayer/LevelUI/LineEditorStatusLabel";
-    public const string EndBusLineButtonNode = "CanvasLayer/LevelUI/EndBusLineButton";
+    public const string LineEditorBannerNode = "CanvasLayer/LevelUI/LineEditorBanner";
+    public const string LineEditorStatusLabelNode = "CanvasLayer/LevelUI/LineEditorBanner/HBoxContainer/LineEditorStatusLabel";
+    public const string EndBusLineButtonNode = "CanvasLayer/LevelUI/LineEditorBanner/HBoxContainer/EndBusLineButton";
     public const string DayClockNode = "CanvasLayer/LevelUI/LevelInfoContainer/DayClock";
 }

@@ -10,9 +10,31 @@
 [ext_resource type="PackedScene" uid="uid://be8cl7jr4j0gc" path="res://ui/buttons/redo-button.tscn" id="10_gwjw8"]
 [ext_resource type="PackedScene" uid="uid://boeq5c2p8isiw" path="res://ui/buttons/slice-button.tscn" id="11_hn6xl"]
 [ext_resource type="Script" uid="uid://81xn8ckdt0nr" path="res://ui/level-ui/bus-line-list/BusLineList.cs" id="12_busline"]
-[ext_resource type="PackedScene" uid="uid://jofckxx88jrf" path="res://ui/settings-menu/settings-menu.tscn" id="12_settings"]
+[ext_resource type="PackedScene" uid="uid://jofckxx88jrf" path="res://ui/menus/settings-menu/settings-menu.tscn" id="12_settings"]
 [ext_resource type="Script" uid="uid://c4ufugavr6gi7" path="res://ui/level-ui/SatisfactionProgressBar.cs" id="14_36y1v"]
 [ext_resource type="Script" uid="uid://b566akvagxc6y" path="res://ui/level-ui/DayClock.cs" id="15_day_clock"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banner"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(1, 1, 1, 0.94)
+border_color = Color(0.75, 0.77, 0.8, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_end_btn_normal"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.22, 0.45, 0.85, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_end_btn_hover"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.17, 0.37, 0.75, 1)
 
 [sub_resource type="Gradient" id="Gradient_hn6xl"]
 offsets = PackedFloat32Array(0, 0.5, 1)
@@ -40,12 +62,17 @@ layout_mode = 1
 
 [node name="ErrorMessage" parent="." unique_id=1722964202 instance=ExtResource("5_ftjap")]
 layout_mode = 1
-anchors_preset = -1
+anchors_preset = 7
 anchor_left = 0.5
+anchor_top = 1.0
 anchor_right = 0.5
+anchor_bottom = 1.0
 offset_left = -180.0
-offset_top = 10.0
+offset_top = -135.0
+offset_right = 180.0
+offset_bottom = -105.0
 grow_horizontal = 2
+grow_vertical = 0
 
 [node name="BusLinesListContainer" type="PanelContainer" parent="." unique_id=101674434]
 visible = false
@@ -61,31 +88,38 @@ size_flags_horizontal = 3
 size_flags_vertical = 3
 script = ExtResource("12_busline")
 
-[node name="LineEditorStatusLabel" type="Label" parent="." unique_id=453004059]
+[node name="LineEditorBanner" type="PanelContainer" parent="." unique_id=1642098711]
 visible = false
 layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -137.0
-offset_top = -23.0
-grow_horizontal = 0
-grow_vertical = 0
-theme_override_colors/font_color = Color(0.73, 0, 0.19466649, 1)
-text = "● Creating new line"
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -130.5
+offset_top = 63.0
+offset_right = 130.5
+offset_bottom = 106.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_banner")
 
-[node name="EndBusLineButton" type="Button" parent="." unique_id=686346660]
-visible = false
-layout_mode = 0
-anchor_left = 0.113715276
-anchor_top = 0.06790123
-anchor_right = 0.20659722
-anchor_bottom = 0.11574074
-text = "End Bus Line"
+[node name="HBoxContainer" type="HBoxContainer" parent="LineEditorBanner" unique_id=1982340112]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="LineEditorStatusLabel" type="Label" parent="LineEditorBanner/HBoxContainer" unique_id=453004059]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 0.25, 0.25, 1)
+text = "Creating new line"
+
+[node name="EndBusLineButton" type="Button" parent="LineEditorBanner/HBoxContainer" unique_id=686346660]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_end_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_end_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_end_btn_hover")
+text = "Save"
 script = ExtResource("8_te10w")
-metadata/_edit_use_anchors_ = true
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=87624258]
 layout_mode = 1
@@ -177,4 +211,4 @@ size_flags_vertical = 4
 script = ExtResource("14_36y1v")
 
 [connection signal="item_selected" from="BusLinesListContainer/BusLineList" to="BusLinesListContainer/BusLineList" method="_on_item_selected"]
-[connection signal="pressed" from="EndBusLineButton" to="EndBusLineButton" method="_on_pressed"]
+[connection signal="pressed" from="LineEditorBanner/HBoxContainer/EndBusLineButton" to="LineEditorBanner/HBoxContainer/EndBusLineButton" method="_on_pressed"]

@@ -329,6 +329,8 @@ public partial class BusLineEditor : Node
         _isEditingFromStart = _activeSegment.FirstNode == clickedNode;
 
         BeginMouseTrackingLineAt(clickedNode, busLine.Color);
+        CurrentLevel.GetNode<Control>(LineEditorBannerNode).Visible = true;
+        CurrentLevel.GetNode<Label>(LineEditorStatusLabelNode).Text = $"Editing {busLine.ColorName} Line";
         BusLineEditDimmer.Refresh();
     }
 
@@ -413,8 +415,7 @@ public partial class BusLineEditor : Node
         _editedBusLine = null;
 
         IsInEditingMode = false;
-        CurrentLevel.GetNode<Label>(LineEditorStatusLabelNode).Visible = false;
-        CurrentLevel.GetNode<Button>(EndBusLineButtonNode).Visible = false;
+        CurrentLevel.GetNode<Control>(LineEditorBannerNode).Visible = false;
         _busLineInProgress = null;
         _activeSegment = null;
         _mouseTrackingLine?.QueueFree();
@@ -439,9 +440,8 @@ public partial class BusLineEditor : Node
         _busLineInProgress = new BusLine();
         CurrentLevel.AddChild(_busLineInProgress);
 
-        _creatingNewLineLabel.Text = $"● Creating {_busLineInProgress.ColorName} Line";
-        _creatingNewLineLabel.Visible = true;
-        CurrentLevel.GetNode<Button>(EndBusLineButtonNode).Visible = true;
+        _creatingNewLineLabel.Text = $"Creating {_busLineInProgress.ColorName} Line";
+        CurrentLevel.GetNode<Control>(LineEditorBannerNode).Visible = true;
 
         StartNewSegment(startNode);
         _activeSegment = DraftLineSegments.Last();
