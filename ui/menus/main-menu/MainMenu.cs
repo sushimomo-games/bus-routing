@@ -14,9 +14,9 @@ public partial class MainMenu : Control
     {
         _settingsMenu = GetNode<SettingsMenu>("SettingsMenu");
 
-        GetNode<Button>("CenterContainer/VBoxContainer/PlayButton").Pressed += OnPlayPressed;
-        GetNode<Button>("CenterContainer/VBoxContainer/SettingsButton").Pressed += OnSettingsPressed;
-        GetNode<Button>("CenterContainer/VBoxContainer/QuitButton").Pressed += OnQuitPressed;
+        GetNode<Button>("MenuContainer/PlayButton").Pressed += OnPlayPressed;
+        GetNode<Button>("MenuContainer/SettingsButton").Pressed += OnSettingsPressed;
+        GetNode<Button>("MenuContainer/QuitButton").Pressed += OnQuitPressed;
     }
 
     private void OnPlayPressed()

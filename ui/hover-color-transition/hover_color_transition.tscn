@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://drj74mekft8op"]
+
+[ext_resource type="Script" uid="uid://bro4531ehttoa" path="res://ui/hover-color-transition/HoverColorTransition.cs" id="1_2k04u"]
+
+[node name="HoverColorTransition" type="Node" unique_id=1108109335]
+script = ExtResource("1_2k04u")
