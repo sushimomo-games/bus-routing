@@ -1,56 +1,124 @@
 [gd_scene format=3 uid="uid://dm03db6ue8d77"]
 
-[ext_resource type="Theme" uid="uid://bbd7hepk2p0vf" path="res://assets/ui-theme.tres" id="1_rwpx1"]
+[ext_resource type="Theme" uid="uid://bbd7hepk2p0vf" path="res://assets/resource/ui-theme.tres" id="1_rwpx1"]
 [ext_resource type="Script" uid="uid://bydjv6i8bntvn" path="res://ui/level-ui/information-panel/InformationPanel.cs" id="2_rwpx1"]
-[ext_resource type="PackedScene" path="res://ui/level-ui/bus-stop-upgrades/bus-stop-upgrades.tscn" id="3_xg7dp"]
+[ext_resource type="PackedScene" uid="uid://1ck2k67ckw56" path="res://ui/level-ui/bus-stop-upgrades/bus-stop-upgrades.tscn" id="3_xg7dp"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v72kp"]
-content_margin_left = 2.0
-content_margin_top = 5.0
-content_margin_right = 2.0
-content_margin_bottom = 5.0
-bg_color = Color(0.427493, 0.42749307, 0.42749295, 0.78039217)
+content_margin_left = 18.0
+content_margin_top = 18.0
+content_margin_right = 18.0
+content_margin_bottom = 18.0
+bg_color = Color(1, 1, 1, 0.96)
+border_width_left = 1
+border_color = Color(0.75, 0.77, 0.8, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_normal"]
+bg_color = Color(1, 1, 1, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_hover"]
+bg_color = Color(0.92, 0.93, 0.95, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_edit_normal"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.18, 0.21, 0.26, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_edit_hover"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.26, 0.3, 0.36, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_delete_normal"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.84, 0.24, 0.24, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_delete_hover"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.74, 0.18, 0.18, 1)
 
 [node name="InformationPanel" type="PanelContainer" unique_id=2104043146]
-anchors_preset = -1
-anchor_left = 0.842
-anchor_top = 0.025
-anchor_right = 0.987
-anchor_bottom = 0.025
+anchors_preset = 11
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -270.0
 grow_horizontal = 0
+grow_vertical = 2
 theme = ExtResource("1_rwpx1")
 theme_override_styles/panel = SubResource("StyleBoxFlat_v72kp")
 script = ExtResource("2_rwpx1")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=377894557]
 layout_mode = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 12
 
-[node name="TitleLabel" type="Label" parent="VBoxContainer" unique_id=77329723]
+[node name="HeaderRow" type="HBoxContainer" parent="VBoxContainer" unique_id=1948271630]
 layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TitleLabel" type="Label" parent="VBoxContainer/HeaderRow" unique_id=77329723]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.12, 0.14, 0.18, 1)
 theme_override_font_sizes/font_size = 20
 text = "No information"
-horizontal_alignment = 1
+
+[node name="CloseBtn" type="Button" parent="VBoxContainer/HeaderRow" unique_id=1827364510]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.38, 0.43, 1)
+theme_override_colors/font_hover_color = Color(0.12, 0.14, 0.18, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_close_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_close_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_close_hover")
+text = "×"
+
+[node name="HeaderDivider" type="HSeparator" parent="VBoxContainer" unique_id=1726354819]
+layout_mode = 2
 
 [node name="InfoText" type="Label" parent="VBoxContainer" unique_id=770123972]
+custom_minimum_size = Vector2(1, 1)
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.22, 0.25, 0.3, 1)
+theme_override_font_sizes/font_size = 15
 text = "Select a house, bus line, or bus stop to view the information."
-horizontal_alignment = 1
-
-[node name="EditBtn" type="Button" parent="VBoxContainer" unique_id=397709691]
-custom_minimum_size = Vector2(100, 40)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_constants/h_separation = 10
-text = "Edit"
-
-[node name="DeleteBtn" type="Button" parent="VBoxContainer" unique_id=1843825207]
-custom_minimum_size = Vector2(100, 40)
-layout_mode = 2
-size_flags_horizontal = 4
-theme_override_constants/h_separation = 10
-text = "Delete"
+autowrap_mode = 3
 
 [node name="BusStopUpgrades" parent="VBoxContainer" unique_id=314200418 instance=ExtResource("3_xg7dp")]
 layout_mode = 2
+
+[node name="FooterSpacer" type="Control" parent="VBoxContainer" unique_id=1635482910]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="EditBtn" type="Button" parent="VBoxContainer" unique_id=397709691]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_edit_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_edit_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_edit_hover")
+text = "Edit"
+
+[node name="DeleteBtn" type="Button" parent="VBoxContainer" unique_id=1843825207]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_delete_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_delete_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_delete_hover")
+text = "Delete"

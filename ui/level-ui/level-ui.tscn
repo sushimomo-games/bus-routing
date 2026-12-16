@@ -57,9 +57,6 @@ grow_vertical = 2
 mouse_filter = 1
 script = ExtResource("1_1jth6")
 
-[node name="InformationPanel" parent="." unique_id=1599101726 instance=ExtResource("2_36y1v")]
-layout_mode = 1
-
 [node name="ErrorMessage" parent="." unique_id=1722964202 instance=ExtResource("5_ftjap")]
 layout_mode = 1
 anchors_preset = 7
@@ -130,6 +127,7 @@ anchor_bottom = 1.0
 offset_top = -100.0
 grow_horizontal = 2
 grow_vertical = 0
+mouse_filter = 2
 texture = SubResource("GradientTexture1D_v72kp")
 
 [node name="ToolBarContainer" type="HBoxContainer" parent="." unique_id=47029719]
@@ -172,6 +170,10 @@ custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
+
+[node name="InformationPanel" parent="." unique_id=1599101726 instance=ExtResource("2_36y1v")]
+z_index = 1
+layout_mode = 1
 
 [node name="SettingsMenu" parent="." unique_id=433579888 instance=ExtResource("12_settings")]
 layout_mode = 1

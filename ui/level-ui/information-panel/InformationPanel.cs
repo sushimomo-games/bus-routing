@@ -9,15 +9,19 @@ using static EditorState;
 /// </summary>
 public partial class InformationPanel : Control
 {
+    private static readonly Color DefaultTitleColor = new(0.12f, 0.14f, 0.18f, 1f);
+
     private Label _titleLabel;
+    private Button _closeBtn;
     private Label _infoText;
     private Button _deleteBtn;
     private Button _editLineBtn;
-    private Button _endBusLineButton;
+    private Control _lineEditorBanner;
     private Label _lineEditorStatusLabel;
     private BusStopUpgrades _upgrades;
 
-    private Label TitleLabel => _titleLabel ??= GetNode<Label>("VBoxContainer/TitleLabel");
+    private Label TitleLabel => _titleLabel ??= GetNode<Label>("VBoxContainer/HeaderRow/TitleLabel");
+    private Button CloseBtn => _closeBtn ??= GetNodeOrNull<Button>("VBoxContainer/HeaderRow/CloseBtn");
     private Label InfoText => _infoText ??= GetNode<Label>("VBoxContainer/InfoText");
     private Button EditLineBtn => _editLineBtn ??= GetNodeOrNull<Button>("VBoxContainer/EditBtn");
     private Button DeleteBtn => _deleteBtn ??= GetNodeOrNull<Button>("VBoxContainer/DeleteBtn");
@@ -43,13 +47,15 @@ public partial class InformationPanel : Control
         LevelState.InformationPanel = this;
         Visible = false;
 
-        _titleLabel = GetNode<Label>("VBoxContainer/TitleLabel");
+        _titleLabel = GetNode<Label>("VBoxContainer/HeaderRow/TitleLabel");
+        _closeBtn = GetNodeOrNull<Button>("VBoxContainer/HeaderRow/CloseBtn");
         _infoText = GetNode<Label>("VBoxContainer/InfoText");
         _editLineBtn = GetNode<Button>("VBoxContainer/EditBtn");
         _deleteBtn = GetNode<Button>("VBoxContainer/DeleteBtn");
-        _endBusLineButton = GetTree().CurrentScene.GetNode<Button>(Path.EndBusLineButtonNode);
+        _lineEditorBanner = GetTree().CurrentScene.GetNode<Control>(Path.LineEditorBannerNode);
         _lineEditorStatusLabel = GetTree().CurrentScene.GetNode<Label>(Path.LineEditorStatusLabelNode);
 
+        if (_closeBtn != null) _closeBtn.Pressed += ClosePanel;
         _editLineBtn.Pressed += _onEditLineBtnPressed;
         _deleteBtn.Pressed += _onDeleteBtnPressed;
         LevelState.OnHouseStatusesUpdated += OnHouseStatusesUpdated;
@@ -214,10 +220,19 @@ public partial class InformationPanel : Control
     {
         SelectedBusLine = _currentLine;
         CurrentBusLineCreationStep = BusLineCreationStep.BeginningEdit;
-        _lineEditorStatusLabel.Text = $"● Editing bus line: {_currentLine.ColorName}";
+        _lineEditorStatusLabel.Text = $"● Editing {_currentLine.ColorName} Line";
 
-        _endBusLineButton.Visible = true;
-        _lineEditorStatusLabel.Visible = true;
+        _lineEditorBanner.Visible = true;
+        Visible = false;
+    }
+
+    private void ClosePanel()
+    {
+        UnsubscribeBusLineEvents();
+        ClearSelectedStop();
+        ClearSelectedHouse();
+        _currentLine = null;
+        _currentType = InfoPanelType.None;
         Visible = false;
     }
 
@@ -377,7 +392,7 @@ public partial class InformationPanel : Control
     private void ResetTitleColor()
     {
         TitleLabel.Modulate = Colors.White;
-        TitleLabel.RemoveThemeColorOverride("font_color");
+        TitleLabel.AddThemeColorOverride("font_color", DefaultTitleColor);
     }
 
     private void HideActionButtons()
