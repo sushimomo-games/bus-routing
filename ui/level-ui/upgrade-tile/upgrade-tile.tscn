@@ -3,11 +3,16 @@
 [ext_resource type="Script" path="res://ui/level-ui/upgrade-tile/UpgradeTile.cs" id="1_tile"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tile"]
-content_margin_left = 6.0
-content_margin_top = 4.0
-content_margin_right = 6.0
-content_margin_bottom = 4.0
-bg_color = Color(0.2, 0.2, 0.2, 0.9)
+content_margin_left = 8.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.93, 0.94, 0.96, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.78, 0.8, 0.84, 1)
 
 [node name="UpgradeTile" type="PanelContainer"]
 custom_minimum_size = Vector2(80, 70)
@@ -23,12 +28,14 @@ mouse_filter = 2
 [node name="PriceLabel" type="Label" parent="VBoxContainer"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_colors/font_color = Color(0.22, 0.25, 0.3, 1)
 text = "$0"
 
 [node name="NameLabel" type="Label" parent="VBoxContainer"]
 layout_mode = 2
 mouse_filter = 2
 size_flags_vertical = 6
+theme_override_colors/font_color = Color(0.12, 0.14, 0.18, 1)
 text = "Upgrade"
 horizontal_alignment = 1
 

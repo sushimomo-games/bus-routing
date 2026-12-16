@@ -26,6 +26,10 @@ SoundManager="*res://sound/SoundManager.cs"
 
 project/assembly_name="bus-routing"
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")
+
 [gdunit4]
 
 ui/toolbar/run_overall=true

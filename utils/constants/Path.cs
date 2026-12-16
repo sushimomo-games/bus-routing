@@ -15,6 +15,7 @@ public static class Path
     public const string HouseScene = "res://buildings/house/house.tscn";
     public const string DestinationScene = "res://buildings/destination/destination.tscn";
     public const string EndOfDayScene = "res://ui/menus/end-of-day/end-of-day.tscn";
+    public const string LevelUIScene = "res://ui/level-ui/level-ui.tscn";
 
     // Nodes
     public const string ErrorMessageNode = "CanvasLayer/LevelUI/ErrorMessage";

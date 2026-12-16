@@ -77,7 +77,7 @@ public class BusStopInformationPanelTests
 
         // THEN: The information panel will be populated with the accurate
         // house count for that specific bus stop.
-        var titleLabel = infoPanel.GetNode<Label>("VBoxContainer/TitleLabel");
+        var titleLabel = infoPanel.GetNode<Label>("VBoxContainer/HeaderRow/TitleLabel");
         var infoLabel = infoPanel.GetNode<Label>("VBoxContainer/InfoText");
 
         AssertThat(infoPanel.Visible).IsTrue();

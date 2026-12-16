@@ -50,7 +50,7 @@ public class HouseInformationPanelTests
         var commute = new Commute(route);
         house.BusUsageProbability = 0.05f;
 
-        var levelUiScene = GD.Load<PackedScene>("res://ui/level-ui/level-ui.tscn");
+        var levelUiScene = GD.Load<PackedScene>(Path.LevelUIScene);
         var levelUi = levelUiScene.Instantiate<Control>();
         var infoPanel = levelUi.GetNode<InformationPanel>("InformationPanel");
         LevelState.InformationPanel = infoPanel;
@@ -78,7 +78,7 @@ public class HouseInformationPanelTests
 
         // THEN: The information panel will be populated with the accurate
         // title label ([HouseColor] House) and info label (itinerary).
-        var titleLabel = infoPanel.GetNode<Label>("VBoxContainer/TitleLabel");
+        var titleLabel = infoPanel.GetNode<Label>("VBoxContainer/HeaderRow/TitleLabel");
         var infoLabel = infoPanel.GetNode<Label>("VBoxContainer/InfoText");
         var expectedInfo =
             $"Bus Usage Probability: {house.BusUsageProbability:P1}\n" +
@@ -99,7 +99,7 @@ public class HouseInformationPanelTests
     {
         var house = AutoFree(GD.Load<PackedScene>(Path.HouseScene).Instantiate<House>());
         var stop = AutoFree(GD.Load<PackedScene>(Path.BusStopScene).Instantiate<BusStop>());
-        var levelUi = AutoFree(GD.Load<PackedScene>("res://ui/level-ui/level-ui.tscn").Instantiate<Control>());
+        var levelUi = AutoFree(GD.Load<PackedScene>(Path.LevelUIScene).Instantiate<Control>());
         var infoPanel = levelUi.GetNode<InformationPanel>("InformationPanel");
 
         infoPanel.ShowHouse(house);
