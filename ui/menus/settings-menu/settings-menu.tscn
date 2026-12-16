@@ -17,6 +17,12 @@ corner_radius_bottom_left = 10
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_filled"]
 bg_color = Color(1, 1, 1, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_normal"]
+bg_color = Color(1, 1, 1, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_close_hover"]
+bg_color = Color(0.45, 0.45, 0.45, 0.6)
+
 [node name="SettingsMenu" type="PanelContainer" unique_id=942079224]
 process_mode = 3
 custom_minimum_size = Vector2(300, 300)
@@ -37,13 +43,30 @@ script = ExtResource("1_settings")
 [node name="SettingsVBox" type="VBoxContainer" parent="." unique_id=1646172931]
 layout_mode = 2
 theme_override_constants/separation = 15
-alignment = 1
 
-[node name="SettingsTitle" type="Label" parent="SettingsVBox" unique_id=89440571]
+[node name="HeaderRow" type="HBoxContainer" parent="SettingsVBox" unique_id=1918273645]
 layout_mode = 2
+
+[node name="LeftSpacer" type="Control" parent="SettingsVBox/HeaderRow" unique_id=1918273646]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+
+[node name="SettingsTitle" type="Label" parent="SettingsVBox/HeaderRow" unique_id=89440571]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 31
 text = "Settings"
 horizontal_alignment = 1
+
+[node name="CloseMenuButton" type="Button" parent="SettingsVBox/HeaderRow" unique_id=1860696736]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_close_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_close_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_close_hover")
+text = "×"
 
 [node name="VolumeContainer" type="VBoxContainer" parent="SettingsVBox" unique_id=1804537333]
 layout_mode = 2
@@ -69,12 +92,6 @@ size_flags_horizontal = 4
 text = "Reset"
 autowrap_mode = 3
 autowrap_trim_flags = 0
-
-[node name="CloseMenuButton" type="Button" parent="SettingsVBox" unique_id=1860696736]
-custom_minimum_size = Vector2(50, 30)
-layout_mode = 2
-size_flags_horizontal = 4
-text = "Close Menu"
 
 [node name="ExitGameButton" type="Button" parent="SettingsVBox" unique_id=1717866223]
 custom_minimum_size = Vector2(50, 30)

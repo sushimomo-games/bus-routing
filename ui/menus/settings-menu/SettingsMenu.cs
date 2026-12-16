@@ -19,7 +19,7 @@ public partial class SettingsMenu : PanelContainer
         _audioAdjust = GetNode<Slider>("SettingsVBox/VolumeContainer/VolumeSlider");
         _exitGameButton = GetNode<Button>("SettingsVBox/ExitGameButton");
         _resetButton = GetNode<Button>("SettingsVBox/ResetButton");
-        _closeMenuButton = GetNode<Button>("SettingsVBox/CloseMenuButton");
+        _closeMenuButton = GetNode<Button>("SettingsVBox/HeaderRow/CloseMenuButton");
 
         _audioAdjust.ValueChanged += _onAudioLevelChanged;
         _exitGameButton.Pressed += _onExitGameButtonPressed;
