@@ -102,6 +102,59 @@ public partial class BusLine : Node
     public bool ContainsNode(RoadNode node) => Path.Contains(node);
 
     /// <summary>
+    /// Inserts <paramref name="insertedNode"/> between every adjacent occurrence
+    /// of <paramref name="nodeA"/> and <paramref name="nodeB"/> (in either order)
+    /// along this bus line's path.
+    /// </summary>
+    /// <returns>True if the path was modified; otherwise false.</returns>
+    public bool InsertNodeBetween(RoadNode nodeA, RoadNode nodeB, RoadNode insertedNode)
+    {
+        List<RoadNode> updatedPath = InsertNodeBetweenInPath(Path, nodeA, nodeB, insertedNode);
+        if (updatedPath.Count == Path.Count)
+        {
+            return false;
+        }
+
+        SetPath(updatedPath);
+        return true;
+    }
+
+    /// <summary>
+    /// Pure helper that returns a new path with <paramref name="insertedNode"/>
+    /// spliced between every adjacent pair matching (<paramref name="nodeA"/>,
+    /// <paramref name="nodeB"/>) in either direction.
+    /// </summary>
+    public static List<RoadNode> InsertNodeBetweenInPath(
+        IReadOnlyList<RoadNode> path,
+        RoadNode nodeA,
+        RoadNode nodeB,
+        RoadNode insertedNode)
+    {
+        if (path == null || path.Count == 0)
+            return [];
+
+        var updatedPath = new List<RoadNode>(path.Count + 1) { path[0] };
+
+        for (int index = 0; index < path.Count - 1; index++)
+        {
+            RoadNode current = path[index];
+            RoadNode next = path[index + 1];
+
+            bool matchesEdge = (current == nodeA && next == nodeB)
+                || (current == nodeB && next == nodeA);
+
+            if (matchesEdge && insertedNode != null)
+            {
+                updatedPath.Add(insertedNode);
+            }
+
+            updatedPath.Add(next);
+        }
+
+        return updatedPath;
+    }
+
+    /// <summary>
     /// Removes a node from the busLine's path and updates the visual line.
     /// </summary>
     /// <param name="node">The RoadNode to remove from the path.</param>

@@ -58,8 +58,8 @@ public partial class BusStopEdit : AbstractEdit
     /// </remarks> 
     public override void Revert()
     {
-        if (_wasPlacement) UndoPlacement();
-        else UndoRemoval();
+        if (_wasPlacement) UndoPlacement(_linePathsBefore);
+        else UndoRemoval(_linePathsBefore);
 
         for (int i = _lineEdits.Count - 1; i >= 0; i--) _lineEdits[i].Revert();
 
@@ -76,8 +76,8 @@ public partial class BusStopEdit : AbstractEdit
     {
         foreach (var edit in _lineEdits) edit.Apply();
 
-        if (_wasPlacement) UndoRemoval();
-        else UndoPlacement();
+        if (_wasPlacement) UndoRemoval(_linePathsAfter);
+        else UndoPlacement(_linePathsAfter);
 
         Finish(_budgetAfter);
     }
@@ -131,7 +131,7 @@ public partial class BusStopEdit : AbstractEdit
     /// Removes and destroys old edges created to attach the previously placed
     /// BusStops, and creates a single new edge.   
     /// </summary> 
-    private void UndoPlacement()
+    private void UndoPlacement(Dictionary<BusLine, List<RoadNode>> targetLinePaths)
     {
         if (!GodotObject.IsInstanceValid(_nodeA) || !GodotObject.IsInstanceValid(_nodeB)) return;
 
@@ -160,7 +160,7 @@ public partial class BusStopEdit : AbstractEdit
         _stop.GetParent()?.RemoveChild(_stop);
         LevelState.AllBusStops.RemoveAll(s => s == _stop);
 
-        foreach (var (line, path) in _linePathsAfter)
+        foreach (var (line, path) in targetLinePaths)
         {
             if (!GodotObject.IsInstanceValid(line)) continue;
             line.SetPath(path);
@@ -180,7 +180,7 @@ public partial class BusStopEdit : AbstractEdit
     /// The previously removed BusStop is reinstantiated, and reattached to RoadNodes 
     /// A and B with new created RoadEdges. 
     /// </summary> 
-    private void UndoRemoval()
+    private void UndoRemoval(Dictionary<BusLine, List<RoadNode>> targetLinePaths)
     {
         if (!GodotObject.IsInstanceValid(_nodeA) || !GodotObject.IsInstanceValid(_nodeB)) return;
 
@@ -216,7 +216,7 @@ public partial class BusStopEdit : AbstractEdit
         _stop.AddNeighbor(_nodeB);
         _nodeB.AddNeighbor(_stop);
 
-        foreach (var (line, path) in _linePathsBefore)
+        foreach (var (line, path) in targetLinePaths)
         {
             if (!GodotObject.IsInstanceValid(line)) continue;
 

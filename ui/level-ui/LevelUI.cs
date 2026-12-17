@@ -202,7 +202,32 @@ public partial class LevelUI : Control
         nodeB.AddNeighbor(busStop);
         busStop.AddNeighbor(nodeB);
 
-        EditorState.History.LogEdit(new BusStopEdit(true, budgetBefore, projectedPoint, nodeA, nodeB, busStop));
+        var affectedBusLines = LevelState.GetBusLinesOnSegment(nodeA, nodeB);
+        var linePathsBefore = affectedBusLines.ToDictionary(
+            busLine => busLine,
+            busLine => new System.Collections.Generic.List<RoadNode>(busLine.Path));
+
+        foreach (BusLine busLine in affectedBusLines)
+        {
+            busLine.InsertNodeBetween(nodeA, nodeB, busStop);
+        }
+
+        EditorState.History.LogEdit(new BusStopEdit(
+            true,
+            budgetBefore,
+            projectedPoint,
+            nodeA,
+            nodeB,
+            busStop,
+            linePathsBefore: linePathsBefore));
+
+        LevelState.RefreshAllBusLineVisuals();
+        LevelState.UpdateAllHouseStatuses();
+        if (CurrentLevel is Level level && level.IsInsideTree())
+        {
+            level.RefreshDerivedStateAfterLoad();
+        }
+
         SaveGame.SaveCurrentLevel();
     }
 
