@@ -15,6 +15,8 @@ public partial class InformationPanel : Control
     private Button _closeBtn;
     private Label _infoText;
     private Button _deleteBtn;
+    private Button _cancelDeleteBtn;
+    private Button _confirmDeleteBtn;
     private Button _editLineBtn;
     private Control _lineEditorBanner;
     private Label _lineEditorStatusLabel;
@@ -25,6 +27,8 @@ public partial class InformationPanel : Control
     private Label InfoText => _infoText ??= GetNode<Label>("VBoxContainer/InfoText");
     private Button EditLineBtn => _editLineBtn ??= GetNodeOrNull<Button>("VBoxContainer/EditBtn");
     private Button DeleteBtn => _deleteBtn ??= GetNodeOrNull<Button>("VBoxContainer/DeleteBtn");
+    private Button CancelDeleteBtn => _cancelDeleteBtn ??= GetNodeOrNull<Button>("VBoxContainer/CancelDeleteBtn");
+    private Button ConfirmDeleteBtn => _confirmDeleteBtn ??= GetNodeOrNull<Button>("VBoxContainer/ConfirmDeleteBtn");
     private BusStopUpgrades Upgrades => _upgrades ??= GetNode<BusStopUpgrades>("VBoxContainer/BusStopUpgrades");
 
     private BusLine _currentLine;
@@ -54,12 +58,16 @@ public partial class InformationPanel : Control
         _infoText = GetNode<Label>("VBoxContainer/InfoText");
         _editLineBtn = GetNode<Button>("VBoxContainer/EditBtn");
         _deleteBtn = GetNode<Button>("VBoxContainer/DeleteBtn");
+        _cancelDeleteBtn = GetNodeOrNull<Button>("VBoxContainer/CancelDeleteBtn");
+        _confirmDeleteBtn = GetNodeOrNull<Button>("VBoxContainer/ConfirmDeleteBtn");
         _lineEditorBanner = GetTree().CurrentScene.GetNode<Control>(Path.LineEditorBannerNode);
         _lineEditorStatusLabel = GetTree().CurrentScene.GetNode<Label>(Path.LineEditorStatusLabelNode);
 
         if (_closeBtn != null) _closeBtn.Pressed += ClosePanel;
         _editLineBtn.Pressed += _onEditLineBtnPressed;
         _deleteBtn.Pressed += _onDeleteBtnPressed;
+        if (_cancelDeleteBtn != null) _cancelDeleteBtn.Pressed += OnCancelDeletePressed;
+        if (_confirmDeleteBtn != null) _confirmDeleteBtn.Pressed += OnConfirmDeletePressed;
         LevelState.OnHouseStatusesUpdated += OnHouseStatusesUpdated;
     }
 
@@ -219,11 +227,12 @@ public partial class InformationPanel : Control
         if (_currentLine == null || !IsInstanceValid(_currentLine)) return;
 
         Visible = true;
+        HideDeleteConfirmationButtons();
         if (EditLineBtn != null) EditLineBtn.Visible = true;
         if (DeleteBtn != null) DeleteBtn.Visible = true;
 
         ResetTitleColor();
-        TitleLabel.Text = _currentLine.ColorName + " " + "busline";
+        TitleLabel.Text = _currentLine.ColorName + " Line";
         TitleLabel.AddThemeColorOverride("font_color", _currentLine.Color);
         int stopCount = _currentLine.Path.OfType<BusStop>().Count();
 
@@ -267,15 +276,15 @@ public partial class InformationPanel : Control
     /// </summary>
     public void _onDeleteBtnPressed()
     {
-        Visible = false;
-
         if (_currentType == InfoPanelType.BusLine && _currentLine != null)
         {
-            var busLineList = GetTree().CurrentScene.GetNode<BusLineList>(Path.BusLineListNode);
-            busLineList.DeleteBusLine(_currentLine, undoable: true);
-            _currentType = InfoPanelType.None;
+            ShowBusLineDeleteConfirmation(_currentLine);
+            return;
         }
-        else if (_currentType == InfoPanelType.BusStop && _currentStop != null)
+
+        Visible = false;
+
+        if (_currentType == InfoPanelType.BusStop && _currentStop != null)
         {
             var deletor = _currentStop.GetNodeOrNull<BusStopDeletor>("Deletor");
             deletor?.DeleteBusStop();
@@ -283,6 +292,57 @@ public partial class InformationPanel : Control
             Upgrades.Clear();
             _currentType = InfoPanelType.None;
         }
+    }
+
+    private void ShowBusLineDeleteConfirmation(BusLine busLine)
+    {
+        if (busLine == null || !IsInstanceValid(busLine)) return;
+
+        int servedResidentCount = busLine.GetServedHouses().Count;
+
+        ResetTitleColor();
+        TitleLabel.Text = $"Delete {busLine.ColorName} Line?";
+        TitleLabel.AddThemeColorOverride("font_color", busLine.Color);
+        InfoText.Text = FormatBusLineDeleteWarning(servedResidentCount);
+
+        HideActionButtons();
+        if (CancelDeleteBtn != null) CancelDeleteBtn.Visible = true;
+        if (ConfirmDeleteBtn != null) ConfirmDeleteBtn.Visible = true;
+    }
+
+    private void OnCancelDeletePressed()
+    {
+        if (_currentType == InfoPanelType.BusLine && _currentLine != null && IsInstanceValid(_currentLine))
+        {
+            RefreshBusLineDisplay();
+        }
+        else
+        {
+            ClosePanel();
+        }
+    }
+
+    private void OnConfirmDeletePressed()
+    {
+        HideDeleteConfirmationButtons();
+        Visible = false;
+
+        if (_currentType == InfoPanelType.BusLine && _currentLine != null && IsInstanceValid(_currentLine))
+        {
+            var busLineList = GetTree().CurrentScene.GetNode<BusLineList>(Path.BusLineListNode);
+            busLineList.DeleteBusLine(_currentLine, undoable: true);
+            _currentType = InfoPanelType.None;
+        }
+    }
+
+    /// <summary>
+    /// Formats the confirmation warning shown before deleting a bus line.
+    /// </summary>
+    public static string FormatBusLineDeleteWarning(int servedResidentCount)
+    {
+        string residentWord = servedResidentCount == 1 ? "resident" : "residents";
+        return $"Are you sure you want to delete this bus line?\n\n" +
+               $"This line serves {servedResidentCount} {residentWord}.";
     }
 
     /// <summary>
@@ -332,6 +392,7 @@ public partial class InformationPanel : Control
 
         Visible = true;
 
+        HideDeleteConfirmationButtons();
         if (DeleteBtn != null) DeleteBtn.Visible = true;
         if (EditLineBtn != null) EditLineBtn.Visible = false;
 
@@ -492,5 +553,12 @@ public partial class InformationPanel : Control
     {
         if (EditLineBtn != null) EditLineBtn.Visible = false;
         if (DeleteBtn != null) DeleteBtn.Visible = false;
+        HideDeleteConfirmationButtons();
+    }
+
+    private void HideDeleteConfirmationButtons()
+    {
+        if (CancelDeleteBtn != null) CancelDeleteBtn.Visible = false;
+        if (ConfirmDeleteBtn != null) ConfirmDeleteBtn.Visible = false;
     }
 }

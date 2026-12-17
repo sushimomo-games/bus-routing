@@ -47,6 +47,30 @@ content_margin_right = 12.0
 content_margin_bottom = 8.0
 bg_color = Color(0.74, 0.18, 0.18, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cancel_normal"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.22, 0.26, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cancel_hover"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.92, 0.93, 0.95, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.22, 0.26, 1)
+
 [node name="InformationPanel" type="PanelContainer" unique_id=2104043146]
 anchors_preset = 11
 anchor_left = 1.0
@@ -122,3 +146,25 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_delete_normal")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_delete_hover")
 theme_override_styles/hover = SubResource("StyleBoxFlat_delete_hover")
 text = "Delete"
+
+[node name="CancelDeleteBtn" type="Button" parent="VBoxContainer" unique_id=1843825208]
+visible = false
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.14, 0.18, 1)
+theme_override_colors/font_hover_color = Color(0.12, 0.14, 0.18, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_cancel_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_cancel_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cancel_hover")
+text = "Cancel"
+
+[node name="ConfirmDeleteBtn" type="Button" parent="VBoxContainer" unique_id=1843825209]
+visible = false
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_delete_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_delete_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_delete_hover")
+text = "Confirm Delete"
