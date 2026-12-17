@@ -29,4 +29,15 @@ public partial class Destination : Building
             LevelState.AllDestinations.Add(this);
         }
     }
+
+    /// <summary>
+    /// Opens this destination in the information panel when left-clicked.
+    /// </summary>
+    private void _on_destination_clicked(Node viewport, InputEvent @event, long shapeIdx)
+    {
+        if (@event.IsLeftMouseClick())
+        {
+            LevelState.InformationPanel?.ShowDestination(this);
+        }
+    }
 }

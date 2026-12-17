@@ -30,6 +30,7 @@ public partial class InformationPanel : Control
     private BusLine _currentLine;
     private BusStop _currentStop;
     private House _currentHouse;
+    private Destination _currentDestination;
     private readonly List<BusLine> _highlightedLines = [];
 
     public enum InfoPanelType
@@ -37,7 +38,8 @@ public partial class InformationPanel : Control
         None,
         BusLine,
         BusStop,
-        House
+        House,
+        Destination
     }
 
     private InfoPanelType _currentType;
@@ -67,6 +69,7 @@ public partial class InformationPanel : Control
         UnsubscribeBusLineEvents();
         ClearSelectedStop();
         ClearSelectedHouse();
+        ClearSelectedDestination();
     }
 
     public override void _Process(double delta)
@@ -93,6 +96,14 @@ public partial class InformationPanel : Control
                 if (_currentHouse == null || !IsInstanceValid(_currentHouse))
                 {
                     ClearSelectedHouse();
+                    _currentType = InfoPanelType.None;
+                    Visible = false;
+                }
+                break;
+            case InfoPanelType.Destination:
+                if (_currentDestination == null || !IsInstanceValid(_currentDestination))
+                {
+                    ClearSelectedDestination();
                     _currentType = InfoPanelType.None;
                     Visible = false;
                 }
@@ -154,18 +165,31 @@ public partial class InformationPanel : Control
     /// </summary>
     private void OnHouseStatusesUpdated()
     {
-        if (_currentType != InfoPanelType.House) return;
-
-        if (_currentHouse == null || !IsInstanceValid(_currentHouse))
+        if (_currentType == InfoPanelType.House)
         {
-            ClearSelectedHouse();
-            _currentType = InfoPanelType.None;
-            Visible = false;
-            return;
-        }
+            if (_currentHouse == null || !IsInstanceValid(_currentHouse))
+            {
+                ClearSelectedHouse();
+                _currentType = InfoPanelType.None;
+                Visible = false;
+                return;
+            }
 
-        InfoText.Text = FormatHouseInfo(_currentHouse);
-        HighlightCommute(_currentHouse.CurrentItinerary);
+            InfoText.Text = FormatHouseInfo(_currentHouse);
+            HighlightCommute(_currentHouse.CurrentItinerary);
+        }
+        else if (_currentType == InfoPanelType.Destination)
+        {
+            if (_currentDestination == null || !IsInstanceValid(_currentDestination))
+            {
+                ClearSelectedDestination();
+                _currentType = InfoPanelType.None;
+                Visible = false;
+                return;
+            }
+
+            InfoText.Text = FormatDestinationInfo(_currentDestination);
+        }
     }
 
     /// <summary>
@@ -176,6 +200,7 @@ public partial class InformationPanel : Control
         UnsubscribeBusLineEvents();
         ClearSelectedStop();
         ClearSelectedHouse();
+        ClearSelectedDestination();
 
         SelectedBusLine = line;
         _currentType = InfoPanelType.BusLine;
@@ -231,6 +256,7 @@ public partial class InformationPanel : Control
         UnsubscribeBusLineEvents();
         ClearSelectedStop();
         ClearSelectedHouse();
+        ClearSelectedDestination();
         _currentLine = null;
         _currentType = InfoPanelType.None;
         Visible = false;
@@ -268,6 +294,7 @@ public partial class InformationPanel : Control
         UnsubscribeBusLineEvents();
         ClearSelectedStop();
         ClearSelectedHouse();
+        ClearSelectedDestination();
 
         if (house == null || !IsInstanceValid(house)) return;
 
@@ -297,6 +324,7 @@ public partial class InformationPanel : Control
         UnsubscribeBusLineEvents();
         ClearSelectedStop();
         ClearSelectedHouse();
+        ClearSelectedDestination();
 
         _currentType = InfoPanelType.BusStop;
         _currentStop = stop;
@@ -342,6 +370,71 @@ public partial class InformationPanel : Control
             _currentHouse.SetSelected(false);
         }
         _currentHouse = null;
+    }
+
+    /// <summary>
+    /// Selects a destination and displays its quota progress, expected riders,
+    /// average commuter satisfaction, and connected bus lines in the panel.
+    /// </summary>
+    public void ShowDestination(Destination destination)
+    {
+        UnsubscribeBusLineEvents();
+        ClearSelectedStop();
+        ClearSelectedHouse();
+        ClearSelectedDestination();
+
+        if (destination == null || !IsInstanceValid(destination)) return;
+
+        _currentType = InfoPanelType.Destination;
+        _currentDestination = destination;
+        _currentLine = null;
+
+        destination.SetSelected(true);
+
+        Visible = true;
+        HideActionButtons();
+
+        ResetTitleColor();
+        TitleLabel.Text = $"{destination.BuildingColor} Destination";
+        TitleLabel.AddThemeColorOverride(
+            "font_color",
+            Building.BuildingColorPalette.GetValueOrDefault(destination.BuildingColor, DefaultTitleColor));
+        InfoText.Text = FormatDestinationInfo(destination);
+    }
+
+    /// <summary>
+    /// Deselects the currently selected destination and clears its outline.
+    /// </summary>
+    public void ClearSelectedDestination()
+    {
+        if (_currentDestination != null && IsInstanceValid(_currentDestination))
+        {
+            _currentDestination.SetSelected(false);
+        }
+        _currentDestination = null;
+    }
+
+    /// <summary>
+    /// Formats a destination's quota progress, expected riders, average
+    /// commuter satisfaction, and connected bus lines for the information panel.
+    /// </summary>
+    public static string FormatDestinationInfo(Destination destination)
+    {
+        var commutingHouses = LevelState.AllHouses
+            .Where(house => house != null && house.CurrentItinerary?.Destination == destination);
+
+        IEnumerable<string> connectedBusLineNames = destination.ReachableBusStop is BusStop reachableStop
+            ? LevelState.AllBusLines
+                .Where(busLine => busLine.ContainsNode(reachableStop))
+                .Select(busLine => busLine.ColorName)
+            : [];
+
+        DestinationMetrics metrics = DestinationMetrics.Calculate(
+            destination.ResidentQuota,
+            commutingHouses,
+            connectedBusLineNames);
+
+        return metrics.FormatForInfoPanel();
     }
 
     /// <summary>
