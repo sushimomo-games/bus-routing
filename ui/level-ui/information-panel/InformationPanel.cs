@@ -21,6 +21,7 @@ public partial class InformationPanel : Control
     private Control _lineEditorBanner;
     private Label _lineEditorStatusLabel;
     private BusStopUpgrades _upgrades;
+    private VBoxContainer _deleteAffectedLinesContainer;
 
     private Label TitleLabel => _titleLabel ??= GetNode<Label>("VBoxContainer/HeaderRow/TitleLabel");
     private Button CloseBtn => _closeBtn ??= GetNodeOrNull<Button>("VBoxContainer/HeaderRow/CloseBtn");
@@ -30,12 +31,15 @@ public partial class InformationPanel : Control
     private Button CancelDeleteBtn => _cancelDeleteBtn ??= GetNodeOrNull<Button>("VBoxContainer/CancelDeleteBtn");
     private Button ConfirmDeleteBtn => _confirmDeleteBtn ??= GetNodeOrNull<Button>("VBoxContainer/ConfirmDeleteBtn");
     private BusStopUpgrades Upgrades => _upgrades ??= GetNode<BusStopUpgrades>("VBoxContainer/BusStopUpgrades");
+    private VBoxContainer DeleteAffectedLinesContainer =>
+        _deleteAffectedLinesContainer ??= GetNodeOrNull<VBoxContainer>("VBoxContainer/DeleteAffectedLinesContainer");
 
     private BusLine _currentLine;
     private BusStop _currentStop;
     private House _currentHouse;
     private Destination _currentDestination;
     private readonly List<BusLine> _highlightedLines = [];
+    private bool _isShowingDeleteConfirmation;
 
     public enum InfoPanelType
     {
@@ -119,8 +123,11 @@ public partial class InformationPanel : Control
             case InfoPanelType.BusStop:
                 if (_currentStop != null && GodotObject.IsInstanceValid(_currentStop) && _currentStop.IsInsideTree())
                 {
-                    int liveCount = _currentStop.GetHouseCount();
-                    InfoText.Text = liveCount + " residents have access to this stop";
+                    if (!_isShowingDeleteConfirmation)
+                    {
+                        int liveCount = _currentStop.GetHouseCount();
+                        InfoText.Text = liveCount + " residents have access to this stop";
+                    }
                 }
                 else
                 {
@@ -282,16 +289,205 @@ public partial class InformationPanel : Control
             return;
         }
 
-        Visible = false;
-
         if (_currentType == InfoPanelType.BusStop && _currentStop != null)
         {
+            List<AffectedBusLineInfo> affectedLines =
+                BusStopDeletionPlan.GetAffectedLines(_currentStop, LevelState.AllBusLines);
+
+            if (affectedLines.Count > 0)
+            {
+                ShowBusStopDeleteConfirmation(_currentStop, affectedLines);
+                return;
+            }
+
+            Visible = false;
             var deletor = _currentStop.GetNodeOrNull<BusStopDeletor>("Deletor");
             deletor?.DeleteBusStop();
             _currentStop = null;
             Upgrades.Clear();
             _currentType = InfoPanelType.None;
         }
+    }
+
+    private void ShowBusStopDeleteConfirmation(BusStop busStop, List<AffectedBusLineInfo> affectedLines)
+    {
+        if (busStop == null || !IsInstanceValid(busStop)) return;
+
+        ClearDeleteAffectedLines();
+
+        bool hasUnresolvedTwoStopLines = affectedLines.Any(
+            affectedLine => affectedLine.Impact == BusLineStopImpact.TwoStopLine);
+
+        ResetTitleColor();
+        TitleLabel.Text = "Delete Bus Stop?";
+        InfoText.Text = affectedLines.Count > 0
+            ? "Deleting this stop will affect:"
+            : "No bus lines are affected. Ready to delete this stop.";
+
+        Upgrades.Clear();
+        HideActionButtons();
+
+        if (DeleteAffectedLinesContainer != null)
+        {
+            foreach (AffectedBusLineInfo affectedLine in affectedLines)
+            {
+                DeleteAffectedLinesContainer.AddChild(CreateAffectedBusLineCard(affectedLine));
+            }
+            DeleteAffectedLinesContainer.Visible = affectedLines.Count > 0;
+        }
+
+        if (CancelDeleteBtn != null) CancelDeleteBtn.Visible = true;
+        if (ConfirmDeleteBtn != null)
+        {
+            ConfirmDeleteBtn.Visible = true;
+            ConfirmDeleteBtn.Disabled = hasUnresolvedTwoStopLines;
+        }
+        _isShowingDeleteConfirmation = true;
+    }
+
+    private PanelContainer CreateAffectedBusLineCard(AffectedBusLineInfo affectedLine)
+    {
+        BusLine busLine = affectedLine.BusLine;
+
+        var cardStyle = new StyleBoxFlat
+        {
+            BgColor = new Color(0.96f, 0.97f, 0.98f, 1f),
+            BorderWidthLeft = 4,
+            BorderWidthTop = 1,
+            BorderWidthRight = 1,
+            BorderWidthBottom = 1,
+            BorderColor = busLine.Color,
+            ContentMarginLeft = 10,
+            ContentMarginTop = 8,
+            ContentMarginRight = 10,
+            ContentMarginBottom = 8
+        };
+
+        var card = new PanelContainer();
+        card.AddThemeStyleboxOverride("panel", cardStyle);
+
+        var content = new VBoxContainer();
+        content.AddThemeConstantOverride("separation", 6);
+        card.AddChild(content);
+
+        var lineTitle = new Label
+        {
+            Text = $"{busLine.ColorName} Line"
+        };
+        lineTitle.AddThemeColorOverride("font_color", DefaultTitleColor);
+        lineTitle.AddThemeFontSizeOverride("font_size", 15);
+        content.AddChild(lineTitle);
+
+        string impactDescription = affectedLine.Impact switch
+        {
+            BusLineStopImpact.TwoStopLine => "Only 2 stops — resolve before deleting:",
+            BusLineStopImpact.EndpointTruncate => "Will be shortened to the next stop",
+            _ => "Stop will be bypassed"
+        };
+
+        var impactLabel = new Label
+        {
+            Text = impactDescription,
+            AutowrapMode = TextServer.AutowrapMode.WordSmart
+        };
+        impactLabel.AddThemeColorOverride("font_color", new Color(0.35f, 0.38f, 0.43f, 1f));
+        impactLabel.AddThemeFontSizeOverride("font_size", 13);
+        content.AddChild(impactLabel);
+
+        if (affectedLine.Impact == BusLineStopImpact.TwoStopLine)
+        {
+            var buttonRow = new HBoxContainer();
+            buttonRow.AddThemeConstantOverride("separation", 6);
+            content.AddChild(buttonRow);
+
+            var newStopButton = new Button
+            {
+                Text = "New Stop",
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                CustomMinimumSize = new Vector2(0, 30)
+            };
+            var deleteLineButton = new Button
+            {
+                Text = "Delete Line",
+                SizeFlagsHorizontal = SizeFlags.ExpandFill,
+                CustomMinimumSize = new Vector2(0, 30)
+            };
+
+            ApplyActionButtonStyle(newStopButton, new Color(0.18f, 0.21f, 0.26f, 1f), new Color(0.26f, 0.3f, 0.36f, 1f));
+            ApplyActionButtonStyle(deleteLineButton, new Color(0.84f, 0.24f, 0.24f, 1f), new Color(0.74f, 0.18f, 0.18f, 1f));
+
+            newStopButton.Pressed += () => StartEditingAffectedLine(busLine);
+            deleteLineButton.Pressed += () => DeleteAffectedLineImmediately(busLine);
+
+            buttonRow.AddChild(newStopButton);
+            buttonRow.AddChild(deleteLineButton);
+        }
+
+        return card;
+    }
+
+    private void StartEditingAffectedLine(BusLine busLine)
+    {
+        if (busLine == null || !IsInstanceValid(busLine)) return;
+
+        SelectedBusLine = busLine;
+        CurrentBusLineCreationStep = BusLineCreationStep.BeginningEdit;
+        _lineEditorStatusLabel.Text = $"● Editing {busLine.ColorName} Line";
+        _lineEditorBanner.Visible = true;
+        ClosePanel();
+    }
+
+    private void DeleteAffectedLineImmediately(BusLine busLine)
+    {
+        if (busLine == null || !IsInstanceValid(busLine)) return;
+
+        var busLineList = GetTree().CurrentScene.GetNode<BusLineList>(Path.BusLineListNode);
+        busLineList.DeleteBusLine(busLine, undoable: true);
+
+        if (_currentStop != null && IsInstanceValid(_currentStop))
+        {
+            List<AffectedBusLineInfo> remainingLines =
+                BusStopDeletionPlan.GetAffectedLines(_currentStop, LevelState.AllBusLines);
+            ShowBusStopDeleteConfirmation(_currentStop, remainingLines);
+        }
+    }
+
+    private static void ApplyActionButtonStyle(Button button, Color normalColor, Color hoverColor)
+    {
+        var normalStyle = new StyleBoxFlat
+        {
+            BgColor = normalColor,
+            ContentMarginLeft = 6,
+            ContentMarginTop = 4,
+            ContentMarginRight = 6,
+            ContentMarginBottom = 4
+        };
+        var hoverStyle = new StyleBoxFlat
+        {
+            BgColor = hoverColor,
+            ContentMarginLeft = 6,
+            ContentMarginTop = 4,
+            ContentMarginRight = 6,
+            ContentMarginBottom = 4
+        };
+
+        button.AddThemeStyleboxOverride("normal", normalStyle);
+        button.AddThemeStyleboxOverride("hover", hoverStyle);
+        button.AddThemeStyleboxOverride("pressed", hoverStyle);
+        button.AddThemeColorOverride("font_color", Colors.White);
+        button.AddThemeColorOverride("font_hover_color", Colors.White);
+        button.AddThemeFontSizeOverride("font_size", 13);
+    }
+
+    private void ClearDeleteAffectedLines()
+    {
+        if (DeleteAffectedLinesContainer == null) return;
+
+        foreach (Node child in DeleteAffectedLinesContainer.GetChildren())
+        {
+            child.QueueFree();
+        }
+        DeleteAffectedLinesContainer.Visible = false;
     }
 
     private void ShowBusLineDeleteConfirmation(BusLine busLine)
@@ -308,6 +504,7 @@ public partial class InformationPanel : Control
         HideActionButtons();
         if (CancelDeleteBtn != null) CancelDeleteBtn.Visible = true;
         if (ConfirmDeleteBtn != null) ConfirmDeleteBtn.Visible = true;
+        _isShowingDeleteConfirmation = true;
     }
 
     private void OnCancelDeletePressed()
@@ -315,6 +512,10 @@ public partial class InformationPanel : Control
         if (_currentType == InfoPanelType.BusLine && _currentLine != null && IsInstanceValid(_currentLine))
         {
             RefreshBusLineDisplay();
+        }
+        else if (_currentType == InfoPanelType.BusStop && _currentStop != null && IsInstanceValid(_currentStop))
+        {
+            ShowBusStop(_currentStop);
         }
         else
         {
@@ -331,6 +532,14 @@ public partial class InformationPanel : Control
         {
             var busLineList = GetTree().CurrentScene.GetNode<BusLineList>(Path.BusLineListNode);
             busLineList.DeleteBusLine(_currentLine, undoable: true);
+            _currentType = InfoPanelType.None;
+        }
+        else if (_currentType == InfoPanelType.BusStop && _currentStop != null && IsInstanceValid(_currentStop))
+        {
+            var deletor = _currentStop.GetNodeOrNull<BusStopDeletor>("Deletor");
+            deletor?.DeleteBusStop();
+            _currentStop = null;
+            Upgrades.Clear();
             _currentType = InfoPanelType.None;
         }
     }
@@ -558,7 +767,13 @@ public partial class InformationPanel : Control
 
     private void HideDeleteConfirmationButtons()
     {
+        _isShowingDeleteConfirmation = false;
+        ClearDeleteAffectedLines();
         if (CancelDeleteBtn != null) CancelDeleteBtn.Visible = false;
-        if (ConfirmDeleteBtn != null) ConfirmDeleteBtn.Visible = false;
+        if (ConfirmDeleteBtn != null)
+        {
+            ConfirmDeleteBtn.Visible = false;
+            ConfirmDeleteBtn.Disabled = false;
+        }
     }
 }

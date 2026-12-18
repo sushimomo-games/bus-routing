@@ -9,7 +9,7 @@ using Microsoft.CodeAnalysis.VisualBasic.Syntax;
 public partial class BusStopDeletor : Area2D
 {
 
-    public void DeleteBusStop()
+    public void DeleteBusStop(IReadOnlyDictionary<BusLine, TwoStopLineAction> twoStopLineActions = null)
     {
         if (Budget < Cost.BusStopRemoval)
         {
@@ -33,17 +33,6 @@ public partial class BusStopDeletor : Area2D
         var budgetBefore = Budget;
         var position = busStop.GlobalPosition;
 
-        // var affectedRoutes = AllBusLines.Where(busLine => busLine.ContainsNode(busStop)).ToList();
-        // foreach (var busLine in affectedRoutes)
-        // {
-        //     busLine.RemoveExcessLineSegments(busStop);
-
-        //     if (busLine.Path.OfType<BusStop>().Count() <= 1)
-        //     {
-        //         busLine.Delete();
-        //     }
-        // }
-
         var affectedRoutes = AllBusLines
             .Where(busLine => busLine.ContainsNode(busStop))
             .ToList();
@@ -53,8 +42,27 @@ public partial class BusStopDeletor : Area2D
             line => new List<RoadNode>(line.Path)
         );
 
+        BusLine lineToEditAfterDeletion = null;
+
         foreach (var busLine in affectedRoutes)
         {
+            if (twoStopLineActions != null
+                && twoStopLineActions.TryGetValue(busLine, out TwoStopLineAction action))
+            {
+                if (action == TwoStopLineAction.DeleteLine)
+                {
+                    busLine.Delete();
+                    continue;
+                }
+
+                busLine.RemoveExcessLineSegments(busStop);
+                if (lineToEditAfterDeletion == null && busLine.Path.Count > 0)
+                {
+                    lineToEditAfterDeletion = busLine;
+                }
+                continue;
+            }
+
             busLine.RemoveExcessLineSegments(busStop);
         }
 
@@ -100,5 +108,12 @@ public partial class BusStopDeletor : Area2D
             upgrades: busStop.PurchasedUpgrades.ToList()
         ));
 
+        if (lineToEditAfterDeletion != null
+            && GodotObject.IsInstanceValid(lineToEditAfterDeletion)
+            && lineToEditAfterDeletion.Path.Count > 0)
+        {
+            EditorState.SelectedBusLine = lineToEditAfterDeletion;
+            BusLineEditor.StartBusLineEdit(lineToEditAfterDeletion, lineToEditAfterDeletion.Path[0]);
+        }
     }
 }
