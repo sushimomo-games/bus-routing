@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://jxdx0w5h5cxi"]
 
-[ext_resource type="Texture2D" uid="uid://ckneaxqxvrrsq" path="res://assets/circle.png" id="1_cn68u"]
+[ext_resource type="Script" path="res://utils/CircleVisual.cs" id="1_circle"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_bhde8"]
 radius = 108.0
@@ -13,7 +13,9 @@ collision_mask = 0
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_bhde8")
 
-[node name="WalkRadiusSprite" type="Sprite2D" parent="."]
+[node name="WalkRadiusSprite" type="Node2D" parent="."]
 modulate = Color(0.35686275, 1, 1, 0.3529412)
-scale = Vector2(1.6725259, 1.6725259)
-texture = ExtResource("1_cn68u")
+script = ExtResource("1_circle")
+Radius = 108.0
+FillColor = Color(1, 1, 1, 1)
+SyncRadiusFromParentCollision = true

@@ -8,7 +8,7 @@ public partial class BusStop : RoadNode
     [Export] public Godot.Collections.Array<RoadEdge> ConnectedEdges = [];
     public Area2D BusStopArea => GetNode<Area2D>("BusStopArea");
     public Area2D WalkRadius => GetNode<Area2D>("WalkRadius");
-    private Sprite2D _walkRadiusSprite => WalkRadius.GetNode<Sprite2D>("WalkRadiusSprite");
+    private Node2D _walkRadiusSprite => WalkRadius.GetNode<Node2D>("WalkRadiusSprite");
 
     private readonly HashSet<BusStopUpgrade> _purchasedUpgrades = [];
 
@@ -19,6 +19,15 @@ public partial class BusStop : RoadNode
     private Vector2 _mousePressPosition;
     private bool _isLeftButtonPressed = false;
     private const float DragThreshold = 10.0f;
+    private const float WalkRadiusHiddenScale = 0.55f;
+
+    /// <summary>
+    /// The time it takes for the walk radius to transition between hidden and visible states.
+    /// Smaller values make the transition faster, while larger values make it slower.
+    /// </summary>
+    private const float WalkRadiusTransitionSeconds = 0.1f;
+    private Vector2 _walkRadiusBaseScale = Vector2.One;
+    private Tween _walkRadiusTween;
 
     /// <summary>
     /// The upgrades that have been purchased for this bus stop.
@@ -47,6 +56,11 @@ public partial class BusStop : RoadNode
     {
         base._Ready();
         LevelState.AllBusStops.Add(this);
+
+        _walkRadiusBaseScale = _walkRadiusSprite.Scale;
+        _walkRadiusSprite.Scale = _walkRadiusBaseScale * WalkRadiusHiddenScale;
+        _walkRadiusSprite.SelfModulate = new Color(1, 1, 1, 0);
+        _walkRadiusSprite.Visible = false;
     }
 
     /// <summary>
@@ -67,7 +81,45 @@ public partial class BusStop : RoadNode
             WalkRadius.Modulate = new Color(0.35686275f, 1f, 1, 0.3529412f);
         }
 
-        _walkRadiusSprite.Visible = _isHovered || _isPersistent;
+        UpdateWalkRadiusVisibility();
+    }
+
+    private void UpdateWalkRadiusVisibility()
+    {
+        if (!IsInsideTree() || _walkRadiusSprite == null)
+            return;
+
+        bool shouldShow = _isHovered || _isPersistent;
+
+        if (_walkRadiusTween != null && GodotObject.IsInstanceValid(_walkRadiusTween))
+            _walkRadiusTween.Kill();
+
+        if (shouldShow)
+        {
+            _walkRadiusSprite.Visible = true;
+            _walkRadiusTween = CreateTween().SetParallel(true);
+            _walkRadiusTween.TweenProperty(_walkRadiusSprite, "scale", _walkRadiusBaseScale, WalkRadiusTransitionSeconds)
+                .SetTrans(Tween.TransitionType.Cubic)
+                .SetEase(Tween.EaseType.Out);
+            _walkRadiusTween.TweenProperty(_walkRadiusSprite, "self_modulate", Colors.White, WalkRadiusTransitionSeconds)
+                .SetTrans(Tween.TransitionType.Sine)
+                .SetEase(Tween.EaseType.Out);
+        }
+        else
+        {
+            _walkRadiusTween = CreateTween().SetParallel(true);
+            _walkRadiusTween.TweenProperty(_walkRadiusSprite, "scale", _walkRadiusBaseScale * WalkRadiusHiddenScale, WalkRadiusTransitionSeconds)
+                .SetTrans(Tween.TransitionType.Cubic)
+                .SetEase(Tween.EaseType.Out);
+            _walkRadiusTween.TweenProperty(_walkRadiusSprite, "self_modulate", new Color(1, 1, 1, 0), WalkRadiusTransitionSeconds)
+                .SetTrans(Tween.TransitionType.Sine)
+                .SetEase(Tween.EaseType.Out);
+            _walkRadiusTween.Chain().TweenCallback(Callable.From(() =>
+            {
+                if (IsInstanceValid(_walkRadiusSprite) && !_isHovered && !_isPersistent)
+                    _walkRadiusSprite.Visible = false;
+            }));
+        }
     }
 
     /// <summary>
@@ -146,16 +198,13 @@ public partial class BusStop : RoadNode
     private void _on_bus_stop_area_mouse_entered()
     {
         _isHovered = true;
-        _walkRadiusSprite.Visible = true;
+        UpdateWalkRadiusVisibility();
     }
 
     private void _on_bus_stop_area_mouse_exited()
     {
         _isHovered = false;
-        if (!_isPersistent)
-        {
-            _walkRadiusSprite.Visible = false;
-        }
+        UpdateWalkRadiusVisibility();
     }
 
 
