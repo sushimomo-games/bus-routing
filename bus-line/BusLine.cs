@@ -346,7 +346,7 @@ public partial class BusLine : Node
         var houses = new HashSet<House>();
         foreach (var house in LevelState.AllHouses)
         {
-            if (house.ReachableBusStop != null && stops.Contains(house.ReachableBusStop))
+            if (house.ReachableBusStops.Any(stop => stops.Contains(stop)))
                 houses.Add(house);
         }
         return houses;

@@ -23,7 +23,8 @@ void fragment() {
         }
 
         outline = min(outline, 1.0);
+        float outline_mask = clamp(outline - texture(TEXTURE, UV).a, 0.0, 1.0);
 
-        COLOR = mix(base_color, line_color, outline - texture(TEXTURE, UV).a);
+        COLOR = mix(base_color, line_color, outline_mask);
     }
 }

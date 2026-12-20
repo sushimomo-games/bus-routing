@@ -35,6 +35,11 @@ public partial class BusStop : RoadNode
     public IReadOnlyCollection<BusStopUpgrade> PurchasedUpgrades => _purchasedUpgrades;
 
     /// <summary>
+    /// Whether this stop is currently selected in the UI.
+    /// </summary>
+    public bool IsSelected => _isPersistent;
+
+    /// <summary>
     /// Whether this stop is on at least one finished bus line.
     /// </summary>
     public bool IsInUse => LevelState.AllBusLines.Any(line => line.ContainsNode(this));
@@ -271,7 +276,7 @@ public partial class BusStop : RoadNode
 
         foreach (House house in LevelState.AllHouses)
         {
-            if (house.ReachableBusStop == this)
+            if (house.ReachableBusStops.Contains(this))
             {
                 houseCount++;
             }

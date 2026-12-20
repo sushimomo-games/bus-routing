@@ -1,5 +1,6 @@
 using Godot;
 using System.Collections.Generic;
+using System.Linq;
 
 /// <summary>
 /// Base class for buildings (houses and workplaces) that can be serviced by bus stops.
@@ -17,15 +18,15 @@ public abstract partial class Building : Node2D
         { "White", Colors.AntiqueWhite }
     };
 
-    private const float ReachableOutlineThickness = 4.0f;
-    private const float SelectedOutlineThickness = 7.0f;
-    private const float SelectionColorDarkenAmount = 0.2f;
-    private const float SelectionOutlineAlpha = 0.5f;
+    private const float ReachableOutlineThickness = 3.0f;
+    private const float SelectedBusStopOutlineThickness = 5.5f;
+    private const float SelectedOutlineThickness = 4.5f;
     private const float OutlineLerpSpeed = 15f;
 
     private string _selectedColorName = "White";
     private BusStopDetector _busStopDetector;
     private Sprite2D _buildingSprite;
+    private BuildingSelectionOrbit _selectionOrbit;
     private float _targetThickness;
     private float _currentThickness;
     private bool _isSelected;
@@ -52,10 +53,27 @@ public abstract partial class Building : Node2D
     public Color BaseColor => BuildingColorPalette.GetValueOrDefault(_selectedColorName, Colors.White);
 
     /// <summary>
-    /// Gets the bus stop node that this building can reach.
+    /// Gets the closest bus stop node that this building can reach.
     /// Returns null if no bus stop is currently in range.
     /// </summary>
     public virtual Node ReachableBusStop => _busStopDetector?.ReachableBusStop;
+
+    /// <summary>
+    /// Gets all placed bus stops whose walk radius covers this building.
+    /// Falls back to <see cref="ReachableBusStop"/> when overridden by test stubs.
+    /// </summary>
+    public virtual IReadOnlyList<BusStop> ReachableBusStops
+    {
+        get
+        {
+            if (_busStopDetector != null)
+            {
+                return _busStopDetector.GetReachableBusStops();
+            }
+
+            return ReachableBusStop is BusStop busStop ? [busStop] : [];
+        }
+    }
 
     public override void _Ready()
     {
@@ -69,6 +87,9 @@ public abstract partial class Building : Node2D
             {
                 _buildingSprite.Material = (Material)_buildingSprite.Material.Duplicate();
             }
+
+            _selectionOrbit = new BuildingSelectionOrbit();
+            AddChild(_selectionOrbit);
         }
     }
 
@@ -76,59 +97,42 @@ public abstract partial class Building : Node2D
     {
         if (Engine.IsEditorHint()) return;
 
-        if (_isSelected)
-        {
-            ApplyOutline(SelectedOutlineThickness, GetSelectionOutlineColor());
-            return;
-        }
-
-        _targetThickness = IsReachableByValidBusStop() ? ReachableOutlineThickness : 0.0f;
+        _targetThickness = GetReachableOutlineThickness();
         _currentThickness = Mathf.Lerp(_currentThickness, _targetThickness, (float)(delta * OutlineLerpSpeed));
         ApplyOutline(_currentThickness, Colors.Black);
     }
 
     /// <summary>
-    /// Sets whether this building is selected and updates its outline immediately.
+    /// Sets whether this building is selected and toggles its selection orbit animation.
     /// </summary>
     public void SetSelected(bool selected)
     {
         _isSelected = selected;
-
-        if (_isSelected)
-        {
-            _currentThickness = SelectedOutlineThickness;
-            ApplyOutline(SelectedOutlineThickness, GetSelectionOutlineColor());
-        }
-        else
-        {
-            _currentThickness = IsReachableByValidBusStop() ? ReachableOutlineThickness : 0.0f;
-            ApplyOutline(_currentThickness, Colors.Black);
-        }
+        _selectionOrbit?.SetActive(selected);
     }
 
-    private bool IsReachableByValidBusStop()
+    private float GetReachableOutlineThickness()
     {
-        if (ReachableBusStop is BusStop)
+        IReadOnlyList<BusStop> reachableStops = ReachableBusStops;
+        if (reachableStops.Count > 0)
         {
-            return true;
+            return reachableStops.Any(stop => stop.IsSelected)
+                ? SelectedBusStopOutlineThickness
+                : ReachableOutlineThickness;
         }
 
-        if (ReachableBusStop is PreviewBusStop)
+        if (ReachableBusStop is PreviewBusStop && LevelState.LevelUI?.IsValidPlacement == true)
         {
-            return LevelState.LevelUI?.IsValidPlacement == true;
+            return ReachableOutlineThickness;
         }
 
-        return false;
+        return 0.0f;
     }
 
     private Color GetSelectionOutlineColor()
     {
-        Color baseColor = BuildingColorPalette.GetValueOrDefault(_selectedColorName, Colors.White);
-        return new Color(
-            Mathf.Max(0f, baseColor.R - SelectionColorDarkenAmount),
-            Mathf.Max(0f, baseColor.G - SelectionColorDarkenAmount),
-            Mathf.Max(0f, baseColor.B - SelectionColorDarkenAmount),
-            SelectionOutlineAlpha);
+        Color baseColor = BaseColor;
+        return new Color(baseColor.R, baseColor.G, baseColor.B, 1.0f);
     }
 
     private void ApplyOutline(float thickness, Color color)

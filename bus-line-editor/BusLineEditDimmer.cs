@@ -96,8 +96,7 @@ public static class BusLineEditDimmer
 
     private static bool IsBuildingServedByActiveLine(Building building, HashSet<BusStop> activeBusStops)
     {
-        return building.ReachableBusStop is BusStop reachableStop
-            && activeBusStops.Contains(reachableStop);
+        return building.ReachableBusStops.Any(activeBusStops.Contains);
     }
 
     private static BusLine GetActiveBusLine()
