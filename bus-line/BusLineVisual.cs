@@ -15,9 +15,13 @@ public partial class BusLineVisual : Node2D
 
     private readonly List<Line2D> _highlightLines = new();
     private readonly List<Tween> _highlightTweens = new();
+    private Tween _hoverTween;
 
     public float LineWidth { get; set; } = 8.0f;
+    public float HoveredLineWidth { get; set; } = 11.5f;
     public float LineSpacing { get; set; } = 8.0f;
+    private const float HoverTransitionSeconds = 0.12f;
+    private const float DimmedLineAlpha = 0.38f;
 
     public BusLineVisual(BusLine busLine)
     {
@@ -138,6 +142,32 @@ public partial class BusLineVisual : Node2D
     public void PrependPoint(Vector2 position) => UpdateVisual();
     public void ClearPoints() => _line.ClearPoints();
     public Line2D GetLine2D() => _line;
+
+    /// <summary>
+    /// Smoothly updates this line's width, z-order, and opacity for hover feedback.
+    /// </summary>
+    public void SetHoverState(bool isHovered, bool isDimmed)
+    {
+        if (!IsInsideTree() || !IsInstanceValid(_line))
+            return;
+
+        ZIndex = isHovered ? 1 : 0;
+
+        float targetWidth = isHovered ? HoveredLineWidth : LineWidth;
+        float targetAlpha = isDimmed ? DimmedLineAlpha : 1.0f;
+        Color targetModulate = new(Modulate.R, Modulate.G, Modulate.B, targetAlpha);
+
+        if (_hoverTween != null && IsInstanceValid(_hoverTween))
+            _hoverTween.Kill();
+
+        _hoverTween = CreateTween().SetParallel(true);
+        _hoverTween.TweenProperty(_line, "width", targetWidth, HoverTransitionSeconds)
+            .SetTrans(Tween.TransitionType.Sine)
+            .SetEase(Tween.EaseType.Out);
+        _hoverTween.TweenProperty(this, "modulate", targetModulate, HoverTransitionSeconds)
+            .SetTrans(Tween.TransitionType.Sine)
+            .SetEase(Tween.EaseType.Out);
+    }
 
     /// <summary>
     /// Highlights a specific segment of the bus line with a glow overlay.

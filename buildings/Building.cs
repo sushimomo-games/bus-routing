@@ -20,7 +20,6 @@ public abstract partial class Building : Node2D
 
     private const float ReachableOutlineThickness = 3.0f;
     private const float SelectedBusStopOutlineThickness = 5.5f;
-    private const float SelectedOutlineThickness = 4.5f;
     private const float OutlineLerpSpeed = 15f;
 
     private string _selectedColorName = "White";

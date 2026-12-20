@@ -28,6 +28,11 @@ public partial class BusStop : RoadNode
     private const float WalkRadiusTransitionSeconds = 0.1f;
     private Vector2 _walkRadiusBaseScale = Vector2.One;
     private Tween _walkRadiusTween;
+    private const float HoverPopScaleMultiplier = 1.25f;
+    private const float HoverPopTransitionSeconds = 0.12f;
+    private Sprite2D _iconSprite;
+    private Vector2 _iconBaseScale = Vector2.One;
+    private Tween _hoverPopTween;
 
     /// <summary>
     /// The upgrades that have been purchased for this bus stop.
@@ -66,6 +71,32 @@ public partial class BusStop : RoadNode
         _walkRadiusSprite.Scale = _walkRadiusBaseScale * WalkRadiusHiddenScale;
         _walkRadiusSprite.SelfModulate = new Color(1, 1, 1, 0);
         _walkRadiusSprite.Visible = false;
+
+        _iconSprite = GetNodeOrNull<Sprite2D>("Sprite2D");
+        if (_iconSprite != null)
+        {
+            _iconBaseScale = _iconSprite.Scale;
+        }
+    }
+
+    /// <summary>
+    /// Smoothly scales the bus stop icon slightly larger when a bus line
+    /// passing through this stop is hovered.
+    /// </summary>
+    public void SetLineHoverPopped(bool popped)
+    {
+        if (!IsInsideTree() || _iconSprite == null || !IsInstanceValid(_iconSprite))
+            return;
+
+        Vector2 targetScale = popped ? _iconBaseScale * HoverPopScaleMultiplier : _iconBaseScale;
+
+        if (_hoverPopTween != null && GodotObject.IsInstanceValid(_hoverPopTween))
+            _hoverPopTween.Kill();
+
+        _hoverPopTween = CreateTween();
+        _hoverPopTween.TweenProperty(_iconSprite, "scale", targetScale, HoverPopTransitionSeconds)
+            .SetTrans(Tween.TransitionType.Cubic)
+            .SetEase(Tween.EaseType.Out);
     }
 
     /// <summary>

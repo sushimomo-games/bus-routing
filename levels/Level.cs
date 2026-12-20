@@ -39,6 +39,7 @@ public partial class Level : Node2D
         AddChild(autoSaveTimer);
 
         EditorState.OnCreationStepChanged += BusLineEditDimmer.Refresh;
+        AddChild(new BusLineHoverController());
     }
 
     private void OnAutoSaveTimeout()
