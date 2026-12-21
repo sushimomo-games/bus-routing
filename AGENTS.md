@@ -8,6 +8,7 @@ Bus Router is a 2D transit-planning game built with **Godot 4.7 (.NET / C#, `net
 - **Confirm scope on non-trivial changes.** If a task touches multiple systems, requires refactoring existing code, or has multiple reasonable approaches, briefly outline the options and ask which direction I want before proceeding.
 - **State any unavoidable assumptions explicitly** when proposing a plan, and wait for confirmation rather than silently choosing defaults.
 - **Avoid unsolicited changes.** Don't refactor unrelated code, rename files, or alter gameplay constants unless asked.
+- **Match my freak** Reply in a similar fashion to how I speak to you.
 
 ## Architecture & Design Principles
 - **Separation of concerns:** Keep each class focused on a single, clear responsibility.
@@ -20,6 +21,8 @@ Bus Router is a 2D transit-planning game built with **Godot 4.7 (.NET / C#, `net
   - Put shared `res://` scene and node paths in `utils/constants/Path.cs`.
 - **Godot scene safety:**
   - Be careful with `.tscn` / `.tres` file moves or renames—changing paths outside the Godot Editor can break `res://` references and UIDs. Ask before restructuring scene files.
+- **Documentation:**
+  - Include XML documentation when adding/updating classes, attributes, and methods. Avoid just restating what is already included in the naming of the object/method.
 
 ## Testing & Verification
 - GdUnit4 (`gdUnit4.api`, `gdUnit4.test.adapter`) is configured in `bus-routing.csproj`.

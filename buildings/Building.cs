@@ -89,7 +89,27 @@ public abstract partial class Building : Node2D
 
             _selectionOrbit = new BuildingSelectionOrbit();
             AddChild(_selectionOrbit);
+
+            var clickArea = GetNodeOrNull<Area2D>("Area2D");
+            if (clickArea != null)
+            {
+                clickArea.MouseEntered += OnBuildingMouseEntered;
+                clickArea.MouseExited += OnBuildingMouseExited;
+            }
         }
+    }
+
+    private void OnBuildingMouseEntered()
+    {
+        if (EditorState.CurrentBusLineCreationStep == BusLineCreationStep.NotCreating)
+        {
+            _selectionOrbit?.SetHovered(true);
+        }
+    }
+
+    private void OnBuildingMouseExited()
+    {
+        _selectionOrbit?.SetHovered(false);
     }
 
     public override void _Process(double delta)

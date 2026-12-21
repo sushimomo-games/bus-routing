@@ -33,6 +33,7 @@ public partial class BusStop : RoadNode
     private Sprite2D _iconSprite;
     private Vector2 _iconBaseScale = Vector2.One;
     private Tween _hoverPopTween;
+    private bool _isLineHoverPopped;
 
     /// <summary>
     /// The upgrades that have been purchased for this bus stop.
@@ -85,10 +86,17 @@ public partial class BusStop : RoadNode
     /// </summary>
     public void SetLineHoverPopped(bool popped)
     {
+        _isLineHoverPopped = popped;
+        UpdateIconHoverScale();
+    }
+
+    private void UpdateIconHoverScale()
+    {
         if (!IsInsideTree() || _iconSprite == null || !IsInstanceValid(_iconSprite))
             return;
 
-        Vector2 targetScale = popped ? _iconBaseScale * HoverPopScaleMultiplier : _iconBaseScale;
+        bool shouldPop = _isHovered || _isLineHoverPopped;
+        Vector2 targetScale = shouldPop ? _iconBaseScale * HoverPopScaleMultiplier : _iconBaseScale;
 
         if (_hoverPopTween != null && GodotObject.IsInstanceValid(_hoverPopTween))
             _hoverPopTween.Kill();
@@ -235,12 +243,14 @@ public partial class BusStop : RoadNode
     {
         _isHovered = true;
         UpdateWalkRadiusVisibility();
+        UpdateIconHoverScale();
     }
 
     private void _on_bus_stop_area_mouse_exited()
     {
         _isHovered = false;
         UpdateWalkRadiusVisibility();
+        UpdateIconHoverScale();
     }
 
 
