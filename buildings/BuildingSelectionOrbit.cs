@@ -7,8 +7,14 @@ using Godot;
 public partial class BuildingSelectionOrbit : Node2D
 {
     private const float BasePaddingPixels = 6.0f;
-    private const float BreathAmplitudePixels = 2.2f;
-    private const float BreathSpeed = 3.5f;
+
+    /// <summary>
+    /// How far in and out the brackets move from their base position.
+    /// Lower values result in a more subtle effect,
+    /// while higher values create a more pronounced breathing motion.
+    /// </summary>
+    private const float BreathAmplitudePixels = 1f;
+    private const float BreathSpeed = 2.2f;
     private const float BracketLengthPixels = 10.0f;
     private const float LineWidth = 2.5f;
     private static readonly Color BracketColor = new(0.15f, 0.15f, 0.15f, 1f);

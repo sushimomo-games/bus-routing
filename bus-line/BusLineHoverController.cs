@@ -9,6 +9,11 @@ using System.Linq;
 /// </summary>
 public partial class BusLineHoverController : Node2D
 {
+    /// <summary>
+    /// How close the mouse cursor must be to a bus line's visual path to
+    /// trigger hover effects. Higher values make it easier to hover over
+    /// lines, while lower values require more precision.
+    /// </summary>
     private const float HoverTolerancePixels = 10.0f;
 
     private BusLine _hoveredBusLine;

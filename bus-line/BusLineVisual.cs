@@ -10,18 +10,40 @@ public partial class BusLineVisual : Node2D
 {
     private BusLine _busLine;
     private Line2D _line;
-    // private Line2D _highlightLine;
-    // private Tween _highlightTween;
 
     private readonly List<Line2D> _highlightLines = new();
     private readonly List<Tween> _highlightTweens = new();
     private Tween _hoverTween;
 
+    /// <summary>
+    /// The base width of the bus line when not hovered over.
+    /// </summary>
     public float LineWidth { get; set; } = 8.0f;
+
+    /// <summary>
+    /// The width of the bus line when hovered over by the mouse cursor.
+    /// </summary>
     public float HoveredLineWidth { get; set; } = 11.5f;
+
+    /// <summary>
+    /// The spacing between parallel bus lines when they share the same road
+    /// segment.
+    /// </summary>
     public float LineSpacing { get; set; } = 8.0f;
-    private const float HoverTransitionSeconds = 0.12f;
-    private const float DimmedLineAlpha = 0.38f;
+
+    /// <summary>
+    /// The duration of the transition when a bus line is hovered over or
+    /// un-hovered. Higher values create a slower, smoother transition,
+    /// while lower values make the transition snappier.
+    /// </summary>
+    private const float HoverTransitionSeconds = 0.1f;
+
+    /// <summary>
+    /// The alpha value of bus lines that are not hovered over when another
+    /// line is hovered. Higher values make the lines more visible, while
+    /// lower values make them more transparent.
+    /// </summary>
+    private const float DimmedLineAlpha = 0.6f;
 
     public BusLineVisual(BusLine busLine)
     {
@@ -174,26 +196,7 @@ public partial class BusLineVisual : Node2D
     /// </summary>
     public void HighlightSegment(RoadNode nodeA, RoadNode nodeB)
     {
-
         HighlightPath(new List<RoadNode> { nodeA, nodeB });
-        // _highlightLine.ClearPoints();
-
-        // Vector2 posA = nodeA.GlobalPosition;
-        // Vector2 posB = nodeB.GlobalPosition;
-
-        // Vector2 dir = (posB - posA).Normalized();
-        // Vector2 perp = new Vector2(-dir.Y, dir.X);
-        // float offset = LevelState.CalculateSegmentOffsetAmount(_busLine, nodeA, nodeB, LineSpacing);
-
-        // _highlightLine.AddPoint(posA + perp * offset);
-        // _highlightLine.AddPoint(posB + perp * offset);
-
-        // _highlightTween?.Kill();
-        // _highlightTween = CreateTween();
-        // // Fade in alpha
-        // _highlightTween.TweenProperty(_highlightLine, "modulate", new Color(1, 1, 1, 1), 0.2f)
-        //                .SetTrans(Tween.TransitionType.Sine)
-        //                .SetEase(Tween.EaseType.Out);
     }
 
     /// <summary>
@@ -331,34 +334,7 @@ public partial class BusLineVisual : Node2D
 
         _highlightLines.Clear();
         _highlightTweens.Clear();
-
-        // if (_highlightLine.Points.Length == 0) return;
-
-        // _highlightTween?.Kill();
-        // _highlightTween = CreateTween();
-        // _highlightTween.TweenProperty(_highlightLine, "modulate", new Color(1, 1, 1, 0), 0.2f)
-        //                .SetTrans(Tween.TransitionType.Sine)
-        //                .SetEase(Tween.EaseType.Out);
-        // _highlightTween.TweenCallback(Callable.From(_highlightLine.ClearPoints));
     }
-    /* public override void _UnhandledInput(InputEvent @event)
- {
-	 if (@event is InputEventMouseButton mouse &&
-		 mouse.Pressed &&
-		 mouse.ButtonIndex == MouseButton.Left)
-	 {
-		 Vector2 mousePos = GetGlobalMousePosition();
-
-		 foreach (Vector2 point in _line.Points)
-		 {
-			 if (mousePos.DistanceTo(point) < 15)
-			 {
-				 GD.Print($"Bus line {_busLine.ColorName} clicked!");
-				 break;
-			 }
-		 }
-	 }
- }*/
 
     private const float ClickTolerance = 10.0f;
 
