@@ -10,6 +10,7 @@ public partial class BusLineVisual : Node2D
 {
     private BusLine _busLine;
     private Line2D _line;
+    private BusLineFleetVisual _fleetVisual;
 
     private readonly List<Line2D> _highlightLines = new();
     private readonly List<Tween> _highlightTweens = new();
@@ -57,6 +58,9 @@ public partial class BusLineVisual : Node2D
             JointMode = Line2D.LineJointMode.Round
         };
         AddChild(_line);
+
+        _fleetVisual = new BusLineFleetVisual(busLine, _line);
+        AddChild(_fleetVisual);
 
         // _highlightLine = new Line2D
         // {
@@ -121,6 +125,8 @@ public partial class BusLineVisual : Node2D
                 AddPointsAtIntersection(i, path);
             }
         }
+
+        _fleetVisual?.RebuildPath();
     }
 
     private void AddPointsAtIntersection(int nodeIndex, List<RoadNode> path)

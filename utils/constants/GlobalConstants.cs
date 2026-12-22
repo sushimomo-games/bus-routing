@@ -189,4 +189,24 @@ public static class GlobalConstants
     /// exiting bus line edit dimming.
     /// </summary>
     public const float EditDimFadeDurationSeconds = 0.15f;
+
+    /// <summary>
+    /// Visual travel speed of animated buses along a bus line, in pixels per second.
+    /// </summary>
+    public const float VisualBusSpeedPixelsPerSecond = 60.0f;
+
+    /// <summary>
+    /// Pause duration in seconds when an animated bus arrives at a bus stop.
+    /// </summary>
+    public const float VisualBusStopDwellSeconds = 0.4f;
+
+    /// <summary>
+    /// Minimum number of animated buses shown on a finalized bus line.
+    /// </summary>
+    public const int MinVisualBusesPerLine = 1;
+
+    /// <summary>
+    /// Maximum number of animated buses shown on a high-usage bus line.
+    /// </summary>
+    public const int MaxVisualBusesPerLine = 4;
 }
