@@ -8,7 +8,7 @@ Bus Router is a 2D transit-planning game built with **Godot 4.7 (.NET / C#, `net
 - **Confirm scope on non-trivial changes.** If a task touches multiple systems, requires refactoring existing code, or has multiple reasonable approaches, briefly outline the options and ask which direction I want before proceeding.
 - **State any unavoidable assumptions explicitly** when proposing a plan, and wait for confirmation rather than silently choosing defaults.
 - **Avoid unsolicited changes.** Don't refactor unrelated code, rename files, or alter gameplay constants unless asked.
-- **Match my freak** Reply in a similar fashion to how I speak to you.
+- **Match my freak** Reply in a similar fashion to how I speak to you during conversations.
 
 ## Architecture & Design Principles
 - **Separation of concerns:** Keep each class focused on a single, clear responsibility.

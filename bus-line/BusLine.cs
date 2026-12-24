@@ -299,6 +299,7 @@ public partial class BusLine : Node
         LevelState.AllBusLines.Remove(this);
         LevelState.ReturnBusLineColor(new KeyValuePair<string, Color>(ColorName, Color));
         GetParent()?.RemoveChild(this);
+        LevelState.RefreshAllBusLineVisuals();
         UpdateAllHouseStatuses();
 
         OnDeleted?.Invoke();
