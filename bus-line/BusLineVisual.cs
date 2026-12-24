@@ -15,6 +15,8 @@ public partial class BusLineVisual : Node2D
     private readonly List<Line2D> _highlightLines = new();
     private readonly List<Tween> _highlightTweens = new();
     private Tween _hoverTween;
+    private Tween _offsetTween;
+    private const float OffsetTransitionSeconds = 0.18f;
 
     /// <summary>
     /// The base width of the bus line when not hovered over.
@@ -93,12 +95,21 @@ public partial class BusLineVisual : Node2D
     /// </summary>
     public void UpdateVisualFromPath(List<RoadNode> path)
     {
+        if (_offsetTween != null && IsInstanceValid(_offsetTween))
+            _offsetTween.Kill();
+
+        Vector2[] previousPoints = _line.Points;
         _line.ClearPoints();
 
-        if (path == null || path.Count == 0) return;
+        if (path == null || path.Count == 0)
+        {
+            _fleetVisual?.RebuildPath();
+            return;
+        }
         if (path.Count == 1)
         {
             _line.AddPoint(path[0].GlobalPosition);
+            _fleetVisual?.RebuildPath();
             return;
         }
 
@@ -126,7 +137,51 @@ public partial class BusLineVisual : Node2D
             }
         }
 
+        Vector2[] targetPoints = _line.Points;
+        bool canAnimateSlide = IsInsideTree()
+            && previousPoints.Length == targetPoints.Length
+            && previousPoints.Length >= 2
+            && HasPointShift(previousPoints, targetPoints);
+
+        if (canAnimateSlide)
+        {
+            for (int index = 0; index < previousPoints.Length; index++)
+            {
+                _line.SetPointPosition(index, previousPoints[index]);
+            }
+
+            _offsetTween = CreateTween();
+            _offsetTween.TweenMethod(
+                Callable.From<float>(progress =>
+                {
+                    if (!IsInstanceValid(_line) || _line.GetPointCount() != targetPoints.Length)
+                        return;
+
+                    for (int index = 0; index < targetPoints.Length; index++)
+                    {
+                        _line.SetPointPosition(index, previousPoints[index].Lerp(targetPoints[index], progress));
+                    }
+                    _fleetVisual?.RebuildPath();
+                }),
+                0f,
+                1f,
+                OffsetTransitionSeconds)
+                .SetTrans(Tween.TransitionType.Cubic)
+                .SetEase(Tween.EaseType.Out);
+            return;
+        }
+
         _fleetVisual?.RebuildPath();
+    }
+
+    private static bool HasPointShift(Vector2[] previousPoints, Vector2[] targetPoints)
+    {
+        for (int index = 0; index < previousPoints.Length; index++)
+        {
+            if (!previousPoints[index].IsEqualApprox(targetPoints[index]))
+                return true;
+        }
+        return false;
     }
 
     private void AddPointsAtIntersection(int nodeIndex, List<RoadNode> path)
