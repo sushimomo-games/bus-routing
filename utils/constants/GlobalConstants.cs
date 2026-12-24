@@ -209,4 +209,16 @@ public static class GlobalConstants
     /// Maximum number of animated buses shown on a high-usage bus line.
     /// </summary>
     public const int MaxVisualBusesPerLine = 4;
+
+    /// <summary>
+    /// Distance in pixels within which the bus line editor magnetically snaps
+    /// the mouse-tracking line onto a valid neighboring road node.
+    /// </summary>
+    public const float LineEditorSnapRadiusPixels = 22.0f;
+
+    /// <summary>
+    /// Distance in pixels within which dragging near a valid neighboring road
+    /// node automatically connects the bus line to it.
+    /// </summary>
+    public const float LineEditorAutoConnectRadiusPixels = 14.0f;
 }

@@ -71,6 +71,21 @@ public partial class BusLineEditor : Node
 
         var activeNode = _isEditingFromStart ? _activeSegment.FirstNode : _activeSegment.LastNode;
 
+        RoadNode snappedNeighbor = FindClosestValidNeighbor(activeNode, mousePosition, GlobalConstants.LineEditorSnapRadiusPixels);
+        if (snappedNeighbor != null)
+        {
+            if (Input.IsMouseButtonPressed(MouseButton.Left)
+                && mousePosition.DistanceTo(snappedNeighbor.GlobalPosition) <= GlobalConstants.LineEditorAutoConnectRadiusPixels)
+            {
+                ContinueBusLineCreation(snappedNeighbor);
+                return;
+            }
+
+            MouseTrackingLine.DefaultColor = _busLineInProgress.Color;
+            SetMouseTrackingLineEndpoint(snappedNeighbor.GlobalPosition, smooth: true);
+            return;
+        }
+
         Color targetColor = _busLineInProgress.Color;
 
         if (HoveredNode != null && HoveredNode != activeNode)
@@ -82,11 +97,46 @@ public partial class BusLineEditor : Node
         }
 
         MouseTrackingLine.DefaultColor = targetColor;
+        SetMouseTrackingLineEndpoint(mousePosition, smooth: false);
+    }
 
+    private static void SetMouseTrackingLineEndpoint(Vector2 endpointPosition, bool smooth)
+    {
         if (MouseTrackingLine.GetPointCount() < 2)
-            MouseTrackingLine.AddPoint(mousePosition);
-        else
-            MouseTrackingLine.SetPointPosition(MouseTrackingLine.GetPointCount() - 1, mousePosition);
+        {
+            MouseTrackingLine.AddPoint(endpointPosition);
+            return;
+        }
+
+        int lastIndex = MouseTrackingLine.GetPointCount() - 1;
+        Vector2 nextPosition = smooth
+            ? MouseTrackingLine.GetPointPosition(lastIndex).Lerp(endpointPosition, 0.35f)
+            : endpointPosition;
+        MouseTrackingLine.SetPointPosition(lastIndex, nextPosition);
+    }
+
+    private static RoadNode FindClosestValidNeighbor(RoadNode activeNode, Vector2 mousePosition, float maxDistancePixels)
+    {
+        RoadNode closestNeighbor = null;
+        float closestDistance = maxDistancePixels;
+
+        foreach (RoadNode neighbor in activeNode.Neighbors)
+        {
+            if (!GodotObject.IsInstanceValid(neighbor))
+                continue;
+
+            if (DraftLineSegments.DoesEdgeExistBetween(activeNode, neighbor))
+                continue;
+
+            float distance = mousePosition.DistanceTo(neighbor.GlobalPosition);
+            if (distance <= closestDistance)
+            {
+                closestDistance = distance;
+                closestNeighbor = neighbor;
+            }
+        }
+
+        return closestNeighbor;
     }
 
     /// <summary>
