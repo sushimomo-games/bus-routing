@@ -260,6 +260,38 @@ public partial class BusLineEditor : Node
     }
 
     /// <summary>
+    /// Cancels the current bus line creation or edit session, discarding any
+    /// draft segments and restoring the original line if editing.
+    /// </summary>
+    public static void CancelBusLineEditOrCreation()
+    {
+        if (CurrentBusLineCreationStep == NotCreating)
+            return;
+
+        if (IsInEditingMode)
+        {
+            foreach (var segment in DraftLineSegments)
+                segment.QueueFree();
+            DraftLineSegments.Clear();
+
+            if (GodotObject.IsInstanceValid(_busLineInProgress))
+                _busLineInProgress.QueueFree();
+
+            ResetState();
+            LevelState.RefreshAllBusLineVisuals();
+            return;
+        }
+
+        if (GodotObject.IsInstanceValid(_busLineInProgress))
+        {
+            CleanupFailedBusLine();
+            return;
+        }
+
+        ResetState();
+    }
+
+    /// <summary>
     /// Cleans up the current bus line in progress if the creation process
     /// fails due to validation errors (e.g., not enough stops, not
     /// starting/ending at bus stops). This method returns the bus line's color

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://cqtxsdj4bg4xn" path="res://ui/error-message/error-message.tscn" id="5_ftjap"]
 [ext_resource type="Script" uid="uid://cm0i2ufxmquap" path="res://ui/level-ui/BudgetLabel.cs" id="6_07au4"]
 [ext_resource type="Script" uid="uid://bxwc5v3pghdtw" path="res://ui/buttons/EndBusLineButton.cs" id="8_te10w"]
+[ext_resource type="Script" path="res://ui/buttons/CancelBusLineButton.cs" id="16_cancel_line"]
 [ext_resource type="PackedScene" uid="uid://jf2a1v8x5v1v" path="res://ui/buttons/undo-button.tscn" id="9_itewi"]
 [ext_resource type="PackedScene" uid="uid://be8cl7jr4j0gc" path="res://ui/buttons/redo-button.tscn" id="10_gwjw8"]
 [ext_resource type="PackedScene" uid="uid://boeq5c2p8isiw" path="res://ui/buttons/slice-button.tscn" id="11_hn6xl"]
@@ -35,6 +36,30 @@ content_margin_top = 4.0
 content_margin_right = 12.0
 content_margin_bottom = 4.0
 bg_color = Color(0.17, 0.37, 0.75, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cancel_line_normal"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.22, 0.26, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cancel_line_hover"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.92, 0.93, 0.95, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.22, 0.26, 1)
 
 [sub_resource type="Gradient" id="Gradient_hn6xl"]
 offsets = PackedFloat32Array(0, 0.5, 1)
@@ -117,6 +142,16 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_end_btn_hover")
 theme_override_styles/hover = SubResource("StyleBoxFlat_end_btn_hover")
 text = "Save"
 script = ExtResource("8_te10w")
+
+[node name="CancelBusLineButton" type="Button" parent="LineEditorBanner/HBoxContainer" unique_id=686346661]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.14, 0.18, 1)
+theme_override_colors/font_hover_color = Color(0.12, 0.14, 0.18, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_cancel_line_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_cancel_line_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_cancel_line_hover")
+text = "Cancel"
+script = ExtResource("16_cancel_line")
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=87624258]
 layout_mode = 1
@@ -214,3 +249,4 @@ script = ExtResource("14_36y1v")
 
 [connection signal="item_selected" from="BusLinesListContainer/BusLineList" to="BusLinesListContainer/BusLineList" method="_on_item_selected"]
 [connection signal="pressed" from="LineEditorBanner/HBoxContainer/EndBusLineButton" to="LineEditorBanner/HBoxContainer/EndBusLineButton" method="_on_pressed"]
+[connection signal="pressed" from="LineEditorBanner/HBoxContainer/CancelBusLineButton" to="LineEditorBanner/HBoxContainer/CancelBusLineButton" method="_on_pressed"]
