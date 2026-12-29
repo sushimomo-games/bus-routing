@@ -1,0 +1,207 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/level-ui/city-tasks/CityTasksPanel.cs" id="1_city_tasks"]
+[ext_resource type="Script" path="res://ui/level-ui/city-tasks/GoalSatisfactionBar.cs" id="2_sat_bar"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header_normal"]
+bg_color = Color(0.12, 0.14, 0.18, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_header_hover"]
+bg_color = Color(0.18, 0.21, 0.26, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_goal_card"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(1, 1, 1, 0.96)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.22, 0.45, 0.85, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mayor_card"]
+content_margin_left = 12.0
+content_margin_top = 10.0
+content_margin_right = 12.0
+content_margin_bottom = 10.0
+bg_color = Color(1, 1, 1, 0.96)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.88, 0.65, 0.15, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_portrait_frame"]
+bg_color = Color(0.93, 0.94, 0.96, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.75, 0.77, 0.8, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_reward_badge"]
+content_margin_left = 6.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.18, 0.62, 0.34, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sat_strip"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 1, 1, 0.96)
+border_width_left = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.75, 0.77, 0.8, 1)
+
+[node name="CityTasksPanel" type="VBoxContainer"]
+custom_minimum_size = Vector2(260, 0)
+theme_override_constants/separation = 4
+script = ExtResource("1_city_tasks")
+
+[node name="HeaderButton" type="Button" parent="."]
+custom_minimum_size = Vector2(260, 32)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_header_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_header_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_header_hover")
+
+[node name="MarginContainer" type="MarginContainer" parent="HeaderButton"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
+
+[node name="HeaderRow" type="HBoxContainer" parent="HeaderButton/MarginContainer"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="TitleLabel" type="Label" parent="HeaderButton/MarginContainer/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "CITY TASKS"
+
+[node name="ChevronLabel" type="Label" parent="HeaderButton/MarginContainer/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.87, 0.9, 1)
+theme_override_font_sizes/font_size = 13
+text = "▴"
+
+[node name="SatisfactionStrip" type="PanelContainer" parent="."]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_sat_strip")
+
+[node name="VBox" type="VBoxContainer" parent="SatisfactionStrip"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Row" type="HBoxContainer" parent="SatisfactionStrip/VBox"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="SatisfactionStrip/VBox/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.22, 0.25, 0.3, 1)
+theme_override_font_sizes/font_size = 12
+text = "City Satisfaction"
+
+[node name="SatisfactionPercentLabel" type="Label" parent="SatisfactionStrip/VBox/Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.14, 0.18, 1)
+theme_override_font_sizes/font_size = 12
+text = "0% / 65%"
+
+[node name="GoalSatisfactionBar" type="Control" parent="SatisfactionStrip/VBox"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+script = ExtResource("2_sat_bar")
+
+[node name="ContentContainer" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="CityGoalCard" type="PanelContainer" parent="ContentContainer"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_goal_card")
+
+[node name="VBox" type="VBoxContainer" parent="ContentContainer/CityGoalCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="GoalHeaderRow" type="HBoxContainer" parent="ContentContainer/CityGoalCard/VBox"]
+layout_mode = 2
+
+[node name="GoalTitle" type="Label" parent="ContentContainer/CityGoalCard/VBox/GoalHeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.12, 0.14, 0.18, 1)
+theme_override_font_sizes/font_size = 12
+text = "CITY GOAL"
+
+[node name="StarsLabel" type="Label" parent="ContentContainer/CityGoalCard/VBox/GoalHeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.65, 0.15, 1)
+theme_override_font_sizes/font_size = 13
+text = "☆ ☆ ☆"
+
+[node name="QuotasLabel" type="Label" parent="ContentContainer/CityGoalCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.25, 0.3, 1)
+theme_override_font_sizes/font_size = 13
+text = "Quotas filled: 0 / 3"
+
+[node name="MayorRequestCard" type="PanelContainer" parent="ContentContainer"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_mayor_card")
+
+[node name="VBox" type="VBoxContainer" parent="ContentContainer/MayorRequestCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MayorHeaderRow" type="HBoxContainer" parent="ContentContainer/MayorRequestCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PortraitFrame" type="PanelContainer" parent="ContentContainer/MayorRequestCard/VBox/MayorHeaderRow"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_portrait_frame")
+
+[node name="MayorPortrait" type="TextureRect" parent="ContentContainer/MayorRequestCard/VBox/MayorHeaderRow/PortraitFrame"]
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="MayorTitle" type="Label" parent="ContentContainer/MayorRequestCard/VBox/MayorHeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.12, 0.14, 0.18, 1)
+theme_override_font_sizes/font_size = 12
+text = "MAYOR'S REQUEST"
+
+[node name="RewardBadge" type="Label" parent="ContentContainer/MayorRequestCard/VBox/MayorHeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_reward_badge")
+text = "+$10"
+
+[node name="RequestQuoteLabel" type="Label" parent="ContentContainer/MayorRequestCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.25, 0.3, 1)
+theme_override_font_sizes/font_size = 13
+text = "\"My knees hurt—put a bench at a bus stop!\""
+autowrap_mode = 3

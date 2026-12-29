@@ -14,6 +14,7 @@
 [ext_resource type="PackedScene" uid="uid://jofckxx88jrf" path="res://ui/menus/settings-menu/settings-menu.tscn" id="12_settings"]
 [ext_resource type="Script" uid="uid://c4ufugavr6gi7" path="res://ui/level-ui/SatisfactionProgressBar.cs" id="14_36y1v"]
 [ext_resource type="Script" uid="uid://b566akvagxc6y" path="res://ui/level-ui/DayClock.cs" id="15_day_clock"]
+[ext_resource type="PackedScene" path="res://ui/level-ui/city-tasks/city-tasks-panel.tscn" id="17_city_tasks"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banner"]
 content_margin_left = 14.0
@@ -235,17 +236,12 @@ modulate = Color(0.11858138, 0.11858138, 0.11858138, 1)
 layout_mode = 2
 script = ExtResource("6_07au4")
 
-[node name="SatisfactionLabel" type="Label" parent="LevelInfoContainer" unique_id=1083719821]
-modulate = Color(0.11858138, 0.11858138, 0.11858138, 1)
-layout_mode = 2
-text = "City Satisfaction:"
-
-[node name="SatisfactionProgressBar" type="ProgressBar" parent="LevelInfoContainer" unique_id=1714506115]
-modulate = Color(0.30692267, 0.3069227, 0.3069227, 1)
-custom_minimum_size = Vector2(100, 20)
-layout_mode = 2
-size_flags_vertical = 4
-script = ExtResource("14_36y1v")
+[node name="CityTasksPanel" parent="." instance=ExtResource("17_city_tasks")]
+layout_mode = 0
+offset_left = 15.0
+offset_top = 48.0
+offset_right = 275.0
+offset_bottom = 260.0
 
 [connection signal="item_selected" from="BusLinesListContainer/BusLineList" to="BusLinesListContainer/BusLineList" method="_on_item_selected"]
 [connection signal="pressed" from="LineEditorBanner/HBoxContainer/EndBusLineButton" to="LineEditorBanner/HBoxContainer/EndBusLineButton" method="_on_pressed"]
