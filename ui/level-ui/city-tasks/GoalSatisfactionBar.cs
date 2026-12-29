@@ -9,7 +9,7 @@ public partial class GoalSatisfactionBar : Control
 {
     private static readonly Color TrackColor = new(0.88f, 0.9f, 0.93f, 1f);
     private static readonly Color GoalZoneColor = new(0.78f, 0.81f, 0.86f, 1f);
-    private static readonly Color InProgressFillColor = new(0.22f, 0.45f, 0.85f, 1f);
+    private static readonly Color InProgressFillColor = new(0.22f, 0.25f, 0.3f, 1f);
     private static readonly Color GoalMetFillColor = new(0.18f, 0.62f, 0.34f, 1f);
     private static readonly Color GoalMarkerColor = new(0.18f, 0.21f, 0.26f, 1f);
 
