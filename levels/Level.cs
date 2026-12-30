@@ -64,13 +64,38 @@ public partial class Level : Node2D
         if (!DayState.IsDayActive)
             return;
 
+        BusLineEditor.CancelBusLineEditOrCreation();
+        EndOfDayScreen.CaptureLevelSnapshot(this);
+
         DayState.CompleteDay();
         if (!SaveGame.SaveCurrentLevel())
             GD.PushError("Could not save the level at the end of the day.");
 
-        Error changeError = GetTree().ChangeSceneToFile(Path.EndOfDayScene);
-        if (changeError != Error.Ok)
-            GD.PushError($"Could not open the end-of-day scene: {changeError}");
+        var endOfDayPack = GD.Load<PackedScene>(Path.EndOfDayScene);
+        if (endOfDayPack == null)
+        {
+            GD.PushError($"Could not load the end-of-day scene at {Path.EndOfDayScene}");
+            return;
+        }
+
+        var overlayLayer = new CanvasLayer
+        {
+            Layer = 10,
+            ProcessMode = ProcessModeEnum.Always
+        };
+
+        var endOfDayScreen = endOfDayPack.Instantiate<EndOfDayScreen>();
+        endOfDayScreen.ContinueRequested += () =>
+        {
+            GetTree().Paused = false;
+            overlayLayer.QueueFree();
+            DayState.BeginDay(this);
+            GetNode<DayClock>(Path.DayClockNode).UpdateDayLabel();
+        };
+
+        overlayLayer.AddChild(endOfDayScreen);
+        AddChild(overlayLayer);
+        GetTree().Paused = true;
     }
 
     public override void _ExitTree()

@@ -16,6 +16,6 @@ editor_description = "Need this for adding shadow to houses. Should be added to 
 Shader: https://github.com/jess-hammer/2d-shadows-demo-godot
 "
 material = SubResource("ShaderMaterial_8iv2f")
-polygon = PackedVector2Array(0, 0, 1, 0, 1, 1, 0, 1)
+polygon = PackedVector2Array(-100000, -100000, 100000, -100000, 100000, 100000, -100000, 100000)
 script = ExtResource("3_bshdw")
 metadata/_edit_lock_ = true

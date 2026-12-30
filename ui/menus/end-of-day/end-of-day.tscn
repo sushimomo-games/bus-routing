@@ -1,8 +1,47 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dnl482fdo2nx4"]
 
 [ext_resource type="Script" uid="uid://cfhoemrsqf1oo" path="res://ui/menus/end-of-day/EndOfDayScreen.cs" id="1"]
+[ext_resource type="Shader" uid="uid://dot5iok2osr4s" path="res://shaders/blur_backdrop.gdshader" id="2_blur"]
+[ext_resource type="PackedScene" path="res://ui/hover-color-transition/hover-color-transition.tscn" id="3_hover_color"]
 
-[node name="EndOfDay" type="Control"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
+shader = ExtResource("2_blur")
+shader_parameter/blur_lod = 0.800000038
+shader_parameter/tint_color = Color(0.08, 0.1, 0.14, 0.25)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 24.0
+content_margin_top = 22.0
+content_margin_right = 24.0
+content_margin_bottom = 22.0
+bg_color = Color(1, 1, 1, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.75, 0.77, 0.8, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+bg_color = Color(0.86, 0.88, 0.91, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_fill"]
+bg_color = Color(0.22, 0.25, 0.3, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.12, 0.14, 0.18, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.2, 0.23, 0.29, 1)
+
+[node name="EndOfDay" type="Control" unique_id=274770553]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,49 +50,184 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 
-[node name="Panel" type="PanelContainer" parent="."]
+[node name="BackdropTexture" type="TextureRect" parent="." unique_id=1603005193]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BlurOverlay" type="ColorRect" parent="." unique_id=399478501]
+material = SubResource("ShaderMaterial_blur")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=228194695]
+custom_minimum_size = Vector2(540, 0)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -180.0
-offset_top = -140.0
-offset_right = 180.0
-offset_bottom = 140.0
+offset_left = -270.0
+offset_top = -150.0
+offset_right = 270.0
+offset_bottom = 150.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Panel"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel" unique_id=1812281489]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="TitleLabel" type="Label" parent="Panel/VBoxContainer"]
+[node name="TitleLabel" type="Label" parent="Panel/VBoxContainer" unique_id=711006205]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "Day Complete"
-horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.12, 0.14, 0.18, 1)
+theme_override_font_sizes/font_size = 24
+text = "DAY 1 COMPLETE"
 
-[node name="StartingMoneyLabel" type="Label" parent="Panel/VBoxContainer"]
+[node name="HeaderDivider" type="HSeparator" parent="Panel/VBoxContainer" unique_id=1706733858]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Started with: $0"
-horizontal_alignment = 1
 
-[node name="SpentLabel" type="Label" parent="Panel/VBoxContainer"]
+[node name="Columns" type="HBoxContainer" parent="Panel/VBoxContainer" unique_id=40258871]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Spent: $0"
-horizontal_alignment = 1
+theme_override_constants/separation = 20
 
-[node name="EarnedLabel" type="Label" parent="Panel/VBoxContainer"]
+[node name="BudgetColumn" type="VBoxContainer" parent="Panel/VBoxContainer/Columns" unique_id=213367959]
 layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "Earned for next day: $0"
-horizontal_alignment = 1
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
 
-[node name="ContinueButton" type="Button" parent="Panel/VBoxContainer"]
-custom_minimum_size = Vector2(0, 40)
+[node name="BudgetHeader" type="Label" parent="Panel/VBoxContainer/Columns/BudgetColumn" unique_id=1471624317]
 layout_mode = 2
-text = "Continue"
+theme_override_colors/font_color = Color(0.42, 0.45, 0.5, 1)
+theme_override_font_sizes/font_size = 12
+text = "BUDGET"
+
+[node name="StartingRow" type="HBoxContainer" parent="Panel/VBoxContainer/Columns/BudgetColumn" unique_id=1415166975]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/VBoxContainer/Columns/BudgetColumn/StartingRow" unique_id=1091492739]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.22, 0.25, 0.3, 1)
+theme_override_font_sizes/font_size = 15
+text = "Starting"
+
+[node name="StartingMoneyLabel" type="Label" parent="Panel/VBoxContainer/Columns/BudgetColumn/StartingRow" unique_id=1428272619]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.14, 0.18, 1)
+theme_override_font_sizes/font_size = 15
+text = "$0"
+
+[node name="SpentRow" type="HBoxContainer" parent="Panel/VBoxContainer/Columns/BudgetColumn" unique_id=1957589793]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/VBoxContainer/Columns/BudgetColumn/SpentRow" unique_id=44839942]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.22, 0.25, 0.3, 1)
+theme_override_font_sizes/font_size = 15
+text = "Spent"
+
+[node name="SpentLabel" type="Label" parent="Panel/VBoxContainer/Columns/BudgetColumn/SpentRow" unique_id=886249234]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.22, 0.22, 1)
+theme_override_font_sizes/font_size = 15
+text = "-$0"
+
+[node name="EarnedRow" type="HBoxContainer" parent="Panel/VBoxContainer/Columns/BudgetColumn" unique_id=489264357]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/VBoxContainer/Columns/BudgetColumn/EarnedRow" unique_id=543305673]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.22, 0.25, 0.3, 1)
+theme_override_font_sizes/font_size = 15
+text = "Earned"
+
+[node name="EarnedLabel" type="Label" parent="Panel/VBoxContainer/Columns/BudgetColumn/EarnedRow" unique_id=505969321]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.16, 0.58, 0.32, 1)
+theme_override_font_sizes/font_size = 15
+text = "+$0"
+
+[node name="BudgetDivider" type="HSeparator" parent="Panel/VBoxContainer/Columns/BudgetColumn" unique_id=1503993054]
+layout_mode = 2
+
+[node name="EndingRow" type="HBoxContainer" parent="Panel/VBoxContainer/Columns/BudgetColumn" unique_id=1652218889]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Panel/VBoxContainer/Columns/BudgetColumn/EndingRow" unique_id=1452377404]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.12, 0.14, 0.18, 1)
+theme_override_font_sizes/font_size = 16
+text = "Ending"
+
+[node name="EndingMoneyLabel" type="Label" parent="Panel/VBoxContainer/Columns/BudgetColumn/EndingRow" unique_id=1568195047]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.14, 0.18, 1)
+theme_override_font_sizes/font_size = 16
+text = "$0"
+
+[node name="ColumnDivider" type="VSeparator" parent="Panel/VBoxContainer/Columns" unique_id=578736857]
+layout_mode = 2
+
+[node name="StatusColumn" type="VBoxContainer" parent="Panel/VBoxContainer/Columns" unique_id=588880965]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="StatusHeader" type="Label" parent="Panel/VBoxContainer/Columns/StatusColumn" unique_id=1313818653]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.42, 0.45, 0.5, 1)
+theme_override_font_sizes/font_size = 12
+text = "CITY STATUS"
+
+[node name="SatisfactionLabel" type="Label" parent="Panel/VBoxContainer/Columns/StatusColumn" unique_id=276719107]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.25, 0.3, 1)
+theme_override_font_sizes/font_size = 15
+text = "Satisfaction: 0%"
+
+[node name="SatisfactionBar" type="ProgressBar" parent="Panel/VBoxContainer/Columns/StatusColumn" unique_id=1719015174]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_bar_fill")
+show_percentage = false
+
+[node name="QuotasLabel" type="Label" parent="Panel/VBoxContainer/Columns/StatusColumn" unique_id=1346587838]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.25, 0.3, 1)
+theme_override_font_sizes/font_size = 15
+text = "Quotas Filled: 0 / 0"
+
+[node name="FooterDivider" type="HSeparator" parent="Panel/VBoxContainer" unique_id=93232008]
+layout_mode = 2
+
+[node name="FooterRow" type="HBoxContainer" parent="Panel/VBoxContainer" unique_id=1504641985]
+layout_mode = 2
+alignment = 2
+
+[node name="ContinueButton" type="Button" parent="Panel/VBoxContainer/FooterRow" unique_id=1320859340]
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "Continue to Day 2"
+
+[node name="HoverColorTransition" parent="Panel/VBoxContainer/FooterRow/ContinueButton" unique_id=581567564 instance=ExtResource("3_hover_color")]
