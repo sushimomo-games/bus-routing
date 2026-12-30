@@ -10,8 +10,8 @@ using static GlobalConstants;
 /// </summary>
 public partial class BusLineFleetVisual : Node2D
 {
-    private const float BusLengthPixels = 16.0f;
-    private const float BusWidthPixels = 12.0f;
+    private const float BusLengthPixels = 20.0f;
+    private const float BusWidthPixels = 14.0f;
     private const float StopHitTolerancePixels = 14.0f;
 
     private readonly BusLine _busLine;

@@ -134,6 +134,12 @@ public class RideSegment : CommuteSegment
                 nodes.Add(node);
             }
         }
+
+        if (nodes.Count > 1 && nodes[0] != BoardingStop)
+        {
+            nodes.Reverse();
+        }
+
         return nodes;
     }
 }

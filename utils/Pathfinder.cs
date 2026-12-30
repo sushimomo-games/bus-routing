@@ -5,12 +5,18 @@ using System.Linq;
 public static class Pathfinder
 {
     /// <summary>
-    /// Uses Dijkstra's algorithm to find the most time-efficient commute
-    /// for a house.
+    /// Uses Dijkstra's algorithm to find the most time-efficient transit route
+    /// from a single starting bus stop to any valid destination.
     /// </summary>
     public static List<CommuteSegment> CalculateBestRoute(BusStop start, HashSet<Destination> validDestinations)
     {
-        var validDestinationStops = validDestinations.Select(d => (BusStop)d.ReachableBusStop).ToHashSet();
+        var validDestinationStops = validDestinations
+            .SelectMany(destination => destination.ReachableBusStops)
+            .ToHashSet();
+
+        if (validDestinationStops.Count == 0)
+            return null;
+
         var priorityQueue = new PriorityQueue<BusStop, float>();
         var costs = new Dictionary<BusStop, float>();
         var lineageMap = new Dictionary<BusStop, (BusStop Parent, CommuteSegment Segment)>();
@@ -28,7 +34,9 @@ public static class Pathfinder
 
             if (validDestinationStops.Contains(current))
             {
-                var destinationNode = validDestinations.First(d => d.ReachableBusStop == current);
+                var destinationNode = validDestinations
+                    .Where(destination => destination.ReachableBusStops.Contains(current))
+                    .MinBy(destination => current.GlobalPosition.DistanceSquaredTo(destination.GlobalPosition));
                 return BuildTransitItinerary(start, current, destinationNode, lineageMap);
             }
 
@@ -37,6 +45,106 @@ public static class Pathfinder
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Finds the fastest complete door-to-door commute (including initial and
+    /// final walk segments) across all bus stops reachable from the origin building
+    /// and all bus stops reachable from the candidate destinations.
+    /// </summary>
+    /// <param name="originBuilding">The building where the commute begins.</param>
+    /// <param name="startStops">All bus stops within walking range of the origin building.</param>
+    /// <param name="validDestinations">Candidate destinations matching the origin building's color.</param>
+    /// <returns>The ordered commute segments, or null if no valid commute exists.</returns>
+    public static List<CommuteSegment> CalculateBestCommute(
+        Node2D originBuilding,
+        IReadOnlyList<BusStop> startStops,
+        HashSet<Destination> validDestinations)
+    {
+        if (originBuilding == null || startStops == null || startStops.Count == 0
+            || validDestinations == null || validDestinations.Count == 0)
+        {
+            return null;
+        }
+
+        var validDestinationStops = validDestinations
+            .SelectMany(destination => destination.ReachableBusStops)
+            .ToHashSet();
+
+        if (validDestinationStops.Count == 0)
+            return null;
+
+        var priorityQueue = new PriorityQueue<BusStop, float>();
+        var costs = new Dictionary<BusStop, float>();
+        var lineageMap = new Dictionary<BusStop, (BusStop Parent, CommuteSegment Segment)>();
+        var visited = new HashSet<BusStop>();
+
+        foreach (BusStop startStop in startStops)
+        {
+            if (startStop == null) continue;
+
+            var initialWalk = new WalkSegment(originBuilding, startStop);
+            float initialCost = initialWalk.Cost;
+
+            if (!costs.ContainsKey(startStop) || initialCost < costs[startStop])
+            {
+                costs[startStop] = initialCost;
+                lineageMap[startStop] = (null, initialWalk);
+                priorityQueue.Enqueue(startStop, initialCost);
+            }
+        }
+
+        float bestCompleteCost = float.MaxValue;
+        BusStop bestExitStop = null;
+        Destination bestDestination = null;
+
+        while (priorityQueue.Count > 0)
+        {
+            var current = priorityQueue.Dequeue();
+
+            // Skip stale queue entries
+            if (!visited.Add(current)) continue;
+
+            if (costs[current] >= bestCompleteCost)
+                break;
+
+            if (validDestinationStops.Contains(current))
+            {
+                foreach (Destination destination in validDestinations)
+                {
+                    if (!destination.ReachableBusStops.Contains(current))
+                        continue;
+
+                    var finalWalk = new WalkSegment(current, destination);
+                    float totalCost = costs[current] + finalWalk.Cost;
+                    if (totalCost < bestCompleteCost)
+                    {
+                        bestCompleteCost = totalCost;
+                        bestExitStop = current;
+                        bestDestination = destination;
+                    }
+                }
+            }
+
+            EvaluateBusConnections(current, costs, lineageMap, priorityQueue);
+            EvaluateWalkConnections(current, costs, lineageMap, priorityQueue);
+        }
+
+        if (bestExitStop == null || bestDestination == null)
+            return null;
+
+        var segments = new List<CommuteSegment>();
+        BusStop backtrackNode = bestExitStop;
+        while (backtrackNode != null)
+        {
+            var lineage = lineageMap[backtrackNode];
+            segments.Add(lineage.Segment);
+            backtrackNode = lineage.Parent;
+        }
+
+        segments.Reverse();
+        segments.Add(new WalkSegment(bestExitStop, bestDestination));
+        return segments;
     }
 
     /// <summary>
@@ -56,12 +164,11 @@ public static class Pathfinder
     {
         foreach (var busLine in LevelState.AllBusLines)
         {
-            int currentIndex = busLine.Path.IndexOf(current);
-            if (currentIndex == -1) continue;
+            if (!busLine.Path.Contains(current)) continue;
 
-            for (int i = currentIndex + 1; i < busLine.Path.Count; i++)
+            for (int i = 0; i < busLine.Path.Count; i++)
             {
-                if (busLine.Path[i] is BusStop nextNode)
+                if (busLine.Path[i] is BusStop nextNode && nextNode != current)
                 {
                     var segment = new RideSegment(busLine, current, nextNode);
                     float newCost = costs[current] + segment.Cost;

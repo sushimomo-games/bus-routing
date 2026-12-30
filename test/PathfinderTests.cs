@@ -75,5 +75,105 @@ public class PathfinderTests
         var newRide = newRoute[0] as RideSegment;
         AssertObject(newRide).IsNotNull();
         AssertObject(newRide.Line).IsEqual(newOptimalLine);
+
+        LevelState.AllBusLines.Remove(lineB);
+        LevelState.AllBusLines.Remove(newOptimalLine);
     }
+
+    [TestCase]
+    public void GivenLineDrawnFromDestinationToHouse_WhenCalculatingRoute_ThenCommuteWorksInReverseDirection()
+    {
+        var busStopScene = GD.Load<PackedScene>(Path.BusStopScene);
+        var houseStop = AutoFree(busStopScene.Instantiate<BusStop>());
+        houseStop.GlobalPosition = new Vector2(0, 200);
+
+        var destinationStop = AutoFree(busStopScene.Instantiate<BusStop>());
+        destinationStop.GlobalPosition = new Vector2(0, 0);
+
+        var destination = AutoFree(new DestinationStub(destinationStop)
+        {
+            GlobalPosition = new Vector2(10, 0),
+            BuildingColor = "Blue"
+        });
+
+        // Drawn starting at destinationStop and ending at houseStop
+        var reverseLine = AutoFree(new BusLine { Path = [destinationStop, houseStop] });
+        LevelState.AllBusLines.Add(reverseLine);
+
+        try
+        {
+            var route = Pathfinder.CalculateBestRoute(houseStop, [destination]);
+            AssertObject(route).IsNotNull();
+
+            var ride = route[0] as RideSegment;
+            AssertObject(ride).IsNotNull();
+            AssertObject(ride.BoardingStop).IsSame(houseStop);
+            AssertObject(ride.ExitStop).IsSame(destinationStop);
+        }
+        finally
+        {
+            LevelState.AllBusLines.Remove(reverseLine);
+        }
+    }
+
+    [TestCase]
+    public void GivenHouseWithMultipleStopsAndDimmedModulate_WhenUpdatingCommute_ThenFindsConnectedBlueDestination()
+    {
+        var busStopScene = GD.Load<PackedScene>(Path.BusStopScene);
+        var closerUnusedStop = AutoFree(busStopScene.Instantiate<BusStop>());
+        closerUnusedStop.GlobalPosition = new Vector2(5, 0);
+
+        var connectedStop = AutoFree(busStopScene.Instantiate<BusStop>());
+        connectedStop.GlobalPosition = new Vector2(20, 0);
+
+        var destinationStop = AutoFree(busStopScene.Instantiate<BusStop>());
+        destinationStop.GlobalPosition = new Vector2(200, 0);
+
+        var house = AutoFree(new MultiStopHouseStub([closerUnusedStop, connectedStop])
+        {
+            GlobalPosition = new Vector2(0, 0),
+            BuildingColor = "Blue"
+        });
+        // Simulate mid-tween edit dimming so house.Modulate != destination.Modulate
+        house.Modulate = house.BaseColor * 0.45f;
+
+        var destination = AutoFree(new DestinationStub(destinationStop)
+        {
+            GlobalPosition = new Vector2(210, 0),
+            BuildingColor = "Blue"
+        });
+
+        var blueLine = AutoFree(new BusLine { Path = [destinationStop, connectedStop] });
+        LevelState.AllBusLines.Add(blueLine);
+        LevelState.AllDestinations.Add(destination);
+
+        try
+        {
+            house.UpdateCommuteStatus();
+            AssertBool(house.HasCommute).IsTrue();
+            AssertObject(house.CurrentItinerary).IsNotNull();
+            AssertObject(house.CurrentItinerary.Destination).IsSame(destination);
+        }
+        finally
+        {
+            LevelState.AllBusLines.Remove(blueLine);
+            LevelState.AllDestinations.Remove(destination);
+        }
+    }
+}
+
+/// <summary>
+/// Test stub for a house that exposes a fixed list of reachable bus stops
+/// without requiring physics ray/shape queries.
+/// </summary>
+public partial class MultiStopHouseStub : House
+{
+    private readonly IReadOnlyList<BusStop> _stops;
+
+    public MultiStopHouseStub(IReadOnlyList<BusStop> stops)
+    {
+        _stops = stops;
+    }
+
+    public override IReadOnlyList<BusStop> ReachableBusStops => _stops;
 }

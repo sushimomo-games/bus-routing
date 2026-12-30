@@ -83,19 +83,21 @@ public partial class House : Building
 
     /// <summary>
     /// Finds the best bus commute from this house to a destination of the
-    /// same color.
+    /// same color across all reachable bus stops.
     /// </summary>
     /// <returns>The commute, or null if no destination can be reached by bus.</returns>
     private Commute FindCommute()
     {
-        if (ReachableBusStop is not BusStop startStop)
+        var startStops = ReachableBusStops;
+        if (startStops.Count == 0)
         {
             return null;
         }
 
         var validDestinations = LevelState.AllDestinations
-            .Where(destination => destination.Modulate == Modulate
-                && destination.ReachableBusStop is BusStop)
+            .Where(destination => destination != null
+                && HasMatchingColor(destination)
+                && destination.ReachableBusStops.Count > 0)
             .ToHashSet();
 
         if (validDestinations.Count == 0)
@@ -103,14 +105,28 @@ public partial class House : Building
             return null;
         }
 
-        var transitSegments = Pathfinder.CalculateBestRoute(startStop, validDestinations);
-        if (transitSegments == null)
+        var commuteSegments = Pathfinder.CalculateBestCommute(this, startStops, validDestinations);
+        if (commuteSegments == null)
         {
             return null;
         }
 
-        transitSegments.Insert(0, new WalkSegment(this, startStop));
-        return new Commute(transitSegments);
+        return new Commute(commuteSegments);
+    }
+
+    /// <summary>
+    /// Checks whether this house matches the destination's logical color, falling
+    /// back to <see cref="CanvasItem.Modulate"/> when both are default "White"
+    /// so tests that only set Modulate continue to work.
+    /// </summary>
+    private bool HasMatchingColor(Destination destination)
+    {
+        if (BuildingColor != "White" || destination.BuildingColor != "White")
+        {
+            return BuildingColor == destination.BuildingColor;
+        }
+
+        return destination.Modulate.IsEqualApprox(Modulate);
     }
 
     /// <summary>
