@@ -267,8 +267,89 @@ public partial class InformationPanel : Control
         Visible = false;
     }
 
+    /// <summary>
+    /// Closes the information panel when the player left-clicks empty map space
+    /// outside the panel and away from clickable world targets.
+    /// </summary>
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (!Visible || !@event.IsLeftMouseClick())
+            return;
+
+        if (EditorState.CurrentBusLineCreationStep != BusLineCreationStep.NotCreating)
+            return;
+
+        Viewport viewport = GetViewport();
+        Vector2 screenMousePosition = viewport != null
+            ? viewport.GetMousePosition()
+            : ((InputEventMouseButton)@event).Position;
+
+        if (GetGlobalRect().HasPoint(screenMousePosition))
+            return;
+
+        Vector2 worldMousePosition = GetWorldMousePosition(screenMousePosition);
+        if (IsPointOverClickableWorldTarget(worldMousePosition))
+            return;
+
+        ClosePanel();
+    }
+
+    private Vector2 GetWorldMousePosition(Vector2 screenMousePosition)
+    {
+        if (LevelState.CurrentLevel is Node2D levelNode && GodotObject.IsInstanceValid(levelNode))
+        {
+            return levelNode.GetGlobalMousePosition();
+        }
+
+        Viewport viewport = GetViewport();
+        return viewport != null
+            ? viewport.GetCanvasTransform().AffineInverse() * screenMousePosition
+            : screenMousePosition;
+    }
+
+    private bool IsPointOverClickableWorldTarget(Vector2 worldPoint)
+    {
+        World2D world = (LevelState.CurrentLevel as Node2D)?.GetWorld2D() ?? GetViewport()?.World2D;
+        if (world?.DirectSpaceState != null)
+        {
+            var query = new PhysicsPointQueryParameters2D
+            {
+                Position = worldPoint,
+                CollideWithAreas = true,
+                CollideWithBodies = false,
+                CollisionMask = CollisionLayer.BusStop | CollisionLayer.House
+            };
+
+            var results = world.DirectSpaceState.IntersectPoint(query);
+            foreach (var result in results)
+            {
+                if (result["collider"].AsGodotObject() is Area2D area
+                    && (area.GetParent() is BusStop || area.GetParent() is Building))
+                {
+                    return true;
+                }
+            }
+        }
+
+        foreach (BusLine busLine in LevelState.AllBusLines)
+        {
+            if (!GodotObject.IsInstanceValid(busLine)
+                || !GodotObject.IsInstanceValid(busLine.Visual)
+                || !busLine.Visual.Visible)
+            {
+                continue;
+            }
+
+            if (busLine.Visual.GetDistanceToPoint(worldPoint) < BusLineVisual.ClickTolerance)
+                return true;
+        }
+
+        return false;
+    }
+
     private void ClosePanel()
     {
+        HideDeleteConfirmationButtons();
         UnsubscribeBusLineEvents();
         ClearSelectedStop();
         ClearSelectedHouse();

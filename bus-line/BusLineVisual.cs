@@ -397,7 +397,10 @@ public partial class BusLineVisual : Node2D
         _highlightTweens.Clear();
     }
 
-    private const float ClickTolerance = 10.0f;
+    /// <summary>
+    /// Maximum distance in pixels from a bus line segment that counts as clicking on it.
+    /// </summary>
+    public const float ClickTolerance = 10.0f;
 
     /// <summary>
     /// Returns true if the mouse is directly over a bus stop's clickable area

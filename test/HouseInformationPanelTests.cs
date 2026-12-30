@@ -109,5 +109,28 @@ public class HouseInformationPanelTests
         AssertBool(house.IsSelected).IsFalse();
     }
 
+    [TestCase]
+    public void GivenOpenInformationPanel_WhenClickingEmptyMapSpace_ThenPanelClosesAndDeselectsBuilding()
+    {
+        var house = AutoFree(GD.Load<PackedScene>(Path.HouseScene).Instantiate<House>());
+        var levelUi = AutoFree(GD.Load<PackedScene>(Path.LevelUIScene).Instantiate<Control>());
+        var infoPanel = levelUi.GetNode<InformationPanel>("InformationPanel");
+
+        infoPanel.ShowHouse(house);
+        AssertBool(infoPanel.Visible).IsTrue();
+        AssertBool(house.IsSelected).IsTrue();
+
+        var outsideClick = new InputEventMouseButton
+        {
+            ButtonIndex = MouseButton.Left,
+            Pressed = true,
+            Position = new Vector2(10, 10)
+        };
+        infoPanel._UnhandledInput(outsideClick);
+
+        AssertBool(infoPanel.Visible).IsFalse();
+        AssertBool(house.IsSelected).IsFalse();
+    }
+
 
 }
