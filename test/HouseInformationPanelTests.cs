@@ -90,19 +90,21 @@ public class HouseInformationPanelTests
         );
 
         // THEN: The information panel will be populated with the accurate
-        // title label ([HouseColor] House) and info label (itinerary).
+        // title label ([HouseColor] House), stats label, and visual itinerary view.
         var titleLabel = infoPanel.GetNode<Label>("VBoxContainer/HeaderRow/TitleLabel");
         var infoLabel = infoPanel.GetNode<Label>("VBoxContainer/InfoText");
+        var itineraryView = infoPanel.GetNodeOrNull<HouseItineraryView>("VBoxContainer/HouseItineraryView");
         var expectedInfo =
             $"Bus Usage Probability: {house.BusUsageProbability:P1}\n" +
             $"Satisfaction: {Satisfaction.GetEmoji(house.ResidentSatisfaction)}\n" +
-            $"Itinerary:\nTotal Time: {commute.TotalTimeMinutes:F1} min\n" +
-            string.Join("\n", commute.GetDirections());
+            $"Total Time: {commute.TotalTimeMinutes:F1} min";
 
         AssertThat(infoPanel.Visible).IsTrue();
         AssertBool(house.IsSelected).IsTrue();
         AssertThat(titleLabel.Text).IsEqual("Red House");
         AssertThat(infoLabel.Text).IsEqual(expectedInfo);
+        AssertObject(itineraryView).IsNotNull();
+        AssertBool(itineraryView.Visible).IsTrue();
 
         LevelState.AllBusLines.Remove(line);
     }

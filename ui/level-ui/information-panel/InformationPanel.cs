@@ -41,6 +41,7 @@ public partial class InformationPanel : Control
     private Label _lineEditorStatusLabel;
     private BusStopUpgrades _upgrades;
     private VBoxContainer _deleteAffectedLinesContainer;
+    private HouseItineraryView _itineraryView;
 
     private Label TitleLabel => _titleLabel ??= GetNode<Label>("VBoxContainer/HeaderRow/TitleLabel");
     private Button CloseBtn => _closeBtn ??= GetNodeOrNull<Button>("VBoxContainer/HeaderRow/CloseBtn");
@@ -52,6 +53,7 @@ public partial class InformationPanel : Control
     private BusStopUpgrades Upgrades => _upgrades ??= GetNode<BusStopUpgrades>("VBoxContainer/BusStopUpgrades");
     private VBoxContainer DeleteAffectedLinesContainer =>
         _deleteAffectedLinesContainer ??= GetNodeOrNull<VBoxContainer>("VBoxContainer/DeleteAffectedLinesContainer");
+    private HouseItineraryView ItineraryView => EnsureItineraryView();
 
     private BusLine _currentLine;
     private BusStop _currentStop;
@@ -210,6 +212,7 @@ public partial class InformationPanel : Control
             }
 
             InfoText.Text = FormatHouseInfo(_currentHouse);
+            ItineraryView.ShowCommute(_currentHouse.CurrentItinerary);
             HighlightCommute(_currentHouse.CurrentItinerary);
         }
         else if (_currentType == InfoPanelType.Destination)
@@ -683,6 +686,7 @@ public partial class InformationPanel : Control
             "font_color",
             Building.BuildingColorPalette.GetValueOrDefault(house.BuildingColor, Colors.White));
         InfoText.Text = FormatHouseInfo(house);
+        ItineraryView.ShowCommute(house.CurrentItinerary);
     }
 
     /// <summary>
@@ -734,6 +738,7 @@ public partial class InformationPanel : Control
     public void ClearSelectedHouse()
     {
         ClearRouteHighlight();
+        _itineraryView?.Clear();
 
         if (_currentHouse != null && IsInstanceValid(_currentHouse))
         {
@@ -808,8 +813,9 @@ public partial class InformationPanel : Control
     }
 
     /// <summary>
-    /// Formats a house's bus usage probability, satisfaction emoji, and itinerary
-    /// for display in the information panel.
+    /// Formats a house's bus usage probability, satisfaction emoji, and total
+    /// commute time for display in the information panel. The visual itinerary
+    /// breakdown is rendered separately by <see cref="HouseItineraryView"/>.
     /// </summary>
     public static string FormatHouseInfo(House house)
     {
@@ -820,9 +826,30 @@ public partial class InformationPanel : Control
 
         return $"Bus Usage Probability: {house.BusUsageProbability:P1}\n" +
                $"Satisfaction: {Satisfaction.GetEmoji(house.ResidentSatisfaction)}\n" +
-               $"Itinerary:\n" +
-               $"Total Time: {house.CurrentItinerary.TotalTimeMinutes:F1} min\n" +
-               $"{string.Join("\n", house.CurrentItinerary.GetDirections())}";
+               $"Total Time: {house.CurrentItinerary.TotalTimeMinutes:F1} min";
+    }
+
+    private HouseItineraryView EnsureItineraryView()
+    {
+        if (_itineraryView != null && IsInstanceValid(_itineraryView))
+        {
+            return _itineraryView;
+        }
+
+        var container = GetNode<VBoxContainer>("VBoxContainer");
+        _itineraryView = container.GetNodeOrNull<HouseItineraryView>("HouseItineraryView");
+        if (_itineraryView == null)
+        {
+            _itineraryView = new HouseItineraryView
+            {
+                Name = "HouseItineraryView",
+                Visible = false
+            };
+            container.AddChild(_itineraryView);
+            container.MoveChild(_itineraryView, InfoText.GetIndex() + 1);
+        }
+
+        return _itineraryView;
     }
 
     private void HighlightCommute(Commute commute)
