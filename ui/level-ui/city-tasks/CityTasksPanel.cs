@@ -6,11 +6,15 @@ using Godot;
 /// </summary>
 public partial class CityTasksPanel : VBoxContainer
 {
+    private static readonly Color GoalInProgressTextColor = new(0.22f, 0.25f, 0.3f, 1f);
+    private static readonly Color GoalMetTextColor = new(0.18f, 0.62f, 0.34f, 1f);
+
     private Button _headerButton;
     private Label _chevronLabel;
     private VBoxContainer _contentContainer;
     private Label _stripPercentLabel;
     private GoalSatisfactionBar _goalSatisfactionBar;
+    private Label _quotasLabel;
 
     private bool _isExpanded = true;
 
@@ -21,15 +25,22 @@ public partial class CityTasksPanel : VBoxContainer
         _contentContainer = GetNode<VBoxContainer>("ContentContainer");
         _stripPercentLabel = GetNode<Label>("SatisfactionStrip/VBox/Row/SatisfactionPercentLabel");
         _goalSatisfactionBar = GetNode<GoalSatisfactionBar>("SatisfactionStrip/VBox/GoalSatisfactionBar");
+        _quotasLabel = GetNode<Label>("ContentContainer/CityGoalCard/VBox/QuotasLabel");
 
         _headerButton.Pressed += ToggleExpanded;
         LevelState.OnCitySatisfactionChanged += OnCitySatisfactionChanged;
+        LevelState.OnHouseStatusesUpdated += RefreshQuotasDisplay;
+
         OnCitySatisfactionChanged(LevelState.CitySatisfaction);
+        RefreshQuotasDisplay();
+        // Level._Ready() sets LevelState.CurrentLevel after child UI nodes finish _Ready().
+        CallDeferred(nameof(RefreshQuotasDisplay));
     }
 
     public override void _ExitTree()
     {
         LevelState.OnCitySatisfactionChanged -= OnCitySatisfactionChanged;
+        LevelState.OnHouseStatusesUpdated -= RefreshQuotasDisplay;
     }
 
     private void ToggleExpanded()
@@ -45,5 +56,19 @@ public partial class CityTasksPanel : VBoxContainer
         int goalPercent = Mathf.RoundToInt(_goalSatisfactionBar.GoalFraction * 100f);
         _stripPercentLabel.Text = $"{percent}% / {goalPercent}%";
         _goalSatisfactionBar.SetSatisfaction(citySatisfaction);
+    }
+
+    private void RefreshQuotasDisplay()
+    {
+        int filledQuotas = DestinationMetrics.CountFilledDestinationQuotas(
+            LevelState.AllDestinations,
+            LevelState.AllHouses);
+        int targetQuotas = (LevelState.CurrentLevel as Level)?.TargetQuotasToFill
+            ?? GlobalConstants.DefaultTargetQuotasToFill;
+
+        _quotasLabel.Text = $"Quotas filled: {filledQuotas} / {targetQuotas}";
+
+        bool goalMet = targetQuotas > 0 && filledQuotas >= targetQuotas;
+        _quotasLabel.AddThemeColorOverride("font_color", goalMet ? GoalMetTextColor : GoalInProgressTextColor);
     }
 }

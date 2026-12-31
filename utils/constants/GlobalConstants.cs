@@ -221,4 +221,16 @@ public static class GlobalConstants
     /// node automatically connects the bus line to it.
     /// </summary>
     public const float LineEditorAutoConnectRadiusPixels = 14.0f;
+
+    /// <summary>
+    /// Minimum resident satisfaction required for a connected commuter to count
+    /// toward a destination's resident quota (excludes Very Dissatisfied 😠 residents).
+    /// </summary>
+    public const float MinimumQuotaSatisfaction = VeryDissatisfiedThreshold;
+
+    /// <summary>
+    /// Default number of destination quotas the player must fill to complete a
+    /// level's quota goal.
+    /// </summary>
+    public const int DefaultTargetQuotasToFill = 3;
 }

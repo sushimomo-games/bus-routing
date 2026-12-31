@@ -14,6 +14,12 @@ public partial class Level : Node2D
 {
     private const double AutoSaveIntervalSeconds = 30.0;
 
+    /// <summary>
+    /// Number of destination quotas the player must fill to complete this level's quota goal.
+    /// </summary>
+    [Export]
+    public int TargetQuotasToFill { get; set; } = GlobalConstants.DefaultTargetQuotasToFill;
+
     public override void _Ready()
     {
         _ = new LevelState();

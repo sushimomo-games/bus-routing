@@ -12,7 +12,7 @@ public partial class EndOfDayScreen : Control
     private static ImageTexture _capturedBackdrop;
     private static float _capturedSatisfaction;
     private static int _capturedQuotasFilled;
-    private static int _capturedTotalQuotas;
+    private static int _capturedTargetQuotas;
 
     /// <summary>
     /// Fired when the player clicks Continue while shown as an in-level overlay.
@@ -29,15 +29,11 @@ public partial class EndOfDayScreen : Control
         _capturedBackdrop = viewportImage != null ? ImageTexture.CreateFromImage(viewportImage) : null;
 
         _capturedSatisfaction = LevelState.CitySatisfaction;
-        _capturedTotalQuotas = LevelState.AllDestinations.Count(GodotObject.IsInstanceValid);
-        _capturedQuotasFilled = LevelState.AllDestinations
-            .Where(GodotObject.IsInstanceValid)
-            .Count(destination =>
-            {
-                int commutingCount = LevelState.AllHouses.Count(
-                    house => house != null && house.CurrentItinerary?.Destination == destination);
-                return commutingCount >= destination.ResidentQuota;
-            });
+        _capturedTargetQuotas = (levelNode as Level)?.TargetQuotasToFill
+            ?? GlobalConstants.DefaultTargetQuotasToFill;
+        _capturedQuotasFilled = DestinationMetrics.CountFilledDestinationQuotas(
+            LevelState.AllDestinations,
+            LevelState.AllHouses);
     }
 
     public override void _Ready()
@@ -84,7 +80,7 @@ public partial class EndOfDayScreen : Control
         GetNode<ProgressBar>("Panel/VBoxContainer/Columns/StatusColumn/SatisfactionBar").Value =
             satisfactionPercent;
         GetNode<Label>("Panel/VBoxContainer/Columns/StatusColumn/QuotasLabel").Text =
-            $"Quotas Filled: {_capturedQuotasFilled} / {_capturedTotalQuotas}";
+            $"Quotas Filled: {_capturedQuotasFilled} / {_capturedTargetQuotas}";
 
         continueButton.Text = $"Continue to Day {summary.DayNumber + 1}";
         continueButton.Pressed += OnContinuePressed;
