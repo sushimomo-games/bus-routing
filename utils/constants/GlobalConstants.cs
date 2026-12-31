@@ -235,4 +235,10 @@ public static class GlobalConstants
     /// level's quota goal.
     /// </summary>
     public const int DefaultTargetQuotasToFill = 3;
+
+    /// <summary>
+    /// Default city satisfaction fraction required to complete a level's
+    /// satisfaction goal.
+    /// </summary>
+    public const float DefaultTargetSatisfaction = 0.65f;
 }

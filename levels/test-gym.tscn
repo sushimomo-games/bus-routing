@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://b0701oi8j04wb"]
+
+[ext_resource type="Script" uid="uid://c1omwi6nrcts5" path="res://levels/Level.cs" id="1_level"]
+[ext_resource type="Script" uid="uid://dcew74obwshpi" path="res://camera/Camera.cs" id="2_camera"]
+[ext_resource type="PackedScene" uid="uid://sqsjlmlyneb6" path="res://road/intersection/intersection-node.tscn" id="3_intersection"]
+[ext_resource type="PackedScene" uid="uid://dc2wfu8lyap4i" path="res://ui/level-ui/level-ui.tscn" id="4_level_ui"]
+[ext_resource type="PackedScene" uid="uid://cwiepcsny2a7m" path="res://buildings/house/house.tscn" id="5_house"]
+[ext_resource type="PackedScene" uid="uid://7sg83f1kmn6m" path="res://buildings/destination/destination.tscn" id="6_destination"]
+[ext_resource type="PackedScene" uid="uid://cmwqxdeod4tbc" path="res://shaders/building_shadows.tscn" id="7_shadows"]
+
+[node name="TestGym" type="Node2D" unique_id=1444302528]
+script = ExtResource("1_level")
+TargetQuotasToFill = 1
+TargetCitySatisfaction = 0.4
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=432086691]
+position = Vector2(450, 260)
+script = ExtResource("2_camera")
+
+[node name="DirectionalLight2D" type="DirectionalLight2D" parent="." unique_id=2082398261]
+rotation = -4.1887903
+color = Color(1, 1, 1, 0.78431374)
+energy = 0.5
+
+[node name="RoadLines" type="Node2D" parent="." unique_id=141412248]
+modulate = Color(0.8342127, 0.83978754, 0.84536046, 1)
+self_modulate = Color(1, 1, 1, 0)
+
+[node name="IntersectionNodes" type="Node" parent="." unique_id=1475772024]
+
+[node name="IntersectionWest" parent="IntersectionNodes" unique_id=905386197 node_paths=PackedStringArray("Neighbors") instance=ExtResource("3_intersection")]
+position = Vector2(250, 260)
+Neighbors = [NodePath("../IntersectionEast")]
+
+[node name="IntersectionEast" parent="IntersectionNodes" unique_id=1488182602 node_paths=PackedStringArray("Neighbors") instance=ExtResource("3_intersection")]
+position = Vector2(650, 260)
+Neighbors = [NodePath("../IntersectionWest")]
+
+[node name="BuildingShadows" parent="." unique_id=1842448372 instance=ExtResource("7_shadows")]
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=2084122664]
+
+[node name="LevelUI" parent="CanvasLayer" unique_id=419844008 instance=ExtResource("4_level_ui")]
+
+[node name="Houses" type="Node" parent="." unique_id=1473891738]
+
+[node name="Destinations" type="Node" parent="." unique_id=1272154554]
+
+[node name="Buildings" type="Node2D" parent="." unique_id=1375929069]
+
+[node name="House1" parent="Buildings" unique_id=1553419346 instance=ExtResource("5_house")]
+modulate = Color(0, 0.7490196, 1, 1)
+position = Vector2(300, 225)
+BuildingColor = "Blue"
+
+[node name="House2" parent="Buildings" unique_id=2046909406 instance=ExtResource("5_house")]
+modulate = Color(0, 0.7490196, 1, 1)
+position = Vector2(345, 225)
+BuildingColor = "Blue"
+
+[node name="Destination1" parent="Buildings" unique_id=2129296564 instance=ExtResource("6_destination")]
+modulate = Color(0, 0.7490196, 1, 1)
+position = Vector2(600, 225)
+ResidentQuota = 1
+BuildingColor = "Blue"

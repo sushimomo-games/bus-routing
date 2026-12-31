@@ -32,6 +32,12 @@ public partial class Level : Node2D
     [Export]
     public int TargetQuotasToFill { get; set; } = GlobalConstants.DefaultTargetQuotasToFill;
 
+    /// <summary>
+    /// City satisfaction fraction (0 to 1) the player must reach to complete this level's satisfaction goal.
+    /// </summary>
+    [Export(PropertyHint.Range, "0,1,0.01")]
+    public float TargetCitySatisfaction { get; set; } = GlobalConstants.DefaultTargetSatisfaction;
+
     public override void _Ready()
     {
         _ = new LevelState();

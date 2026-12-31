@@ -1,4 +1,5 @@
 using Godot;
+using BusRouting.Utils.Constants;
 
 namespace BusRouting.UI.LevelHud.CityTasks;
 
@@ -16,7 +17,7 @@ public partial class GoalSatisfactionBar : Control
     private static readonly Color GoalMarkerColor = new(0.18f, 0.21f, 0.26f, 1f);
 
     [Export]
-    public float GoalFraction { get; set; } = 0.65f;
+    public float GoalFraction { get; set; } = GlobalConstants.DefaultTargetSatisfaction;
 
     private float _currentSatisfaction;
 

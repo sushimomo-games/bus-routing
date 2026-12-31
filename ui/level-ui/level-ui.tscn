@@ -15,6 +15,7 @@
 [ext_resource type="Script" uid="uid://c4ufugavr6gi7" path="res://ui/level-ui/SatisfactionProgressBar.cs" id="14_36y1v"]
 [ext_resource type="Script" uid="uid://b566akvagxc6y" path="res://ui/level-ui/DayClock.cs" id="15_day_clock"]
 [ext_resource type="PackedScene" path="res://ui/level-ui/city-tasks/city-tasks-panel.tscn" id="17_city_tasks"]
+[ext_resource type="PackedScene" path="res://ui/level-ui/city-tasks/goals-completed-popup.tscn" id="18_goals_popup"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banner"]
 content_margin_left = 14.0
@@ -242,6 +243,13 @@ offset_left = 15.0
 offset_top = 48.0
 offset_right = 275.0
 offset_bottom = 260.0
+
+[node name="GoalsCompletedPopup" parent="." instance=ExtResource("18_goals_popup")]
+layout_mode = 0
+offset_left = 288.0
+offset_top = 48.0
+offset_right = 508.0
+offset_bottom = 140.0
 
 [connection signal="item_selected" from="BusLinesListContainer/BusLineList" to="BusLinesListContainer/BusLineList" method="_on_item_selected"]
 [connection signal="pressed" from="LineEditorBanner/HBoxContainer/EndBusLineButton" to="LineEditorBanner/HBoxContainer/EndBusLineButton" method="_on_pressed"]
