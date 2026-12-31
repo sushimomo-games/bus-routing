@@ -122,12 +122,28 @@ public abstract partial class Building : Node2D
         _selectionOrbit?.SetHovered(false);
     }
 
+    private const float OutlineEpsilon = 0.001f;
+
     public override void _Process(double delta)
     {
         if (Engine.IsEditorHint()) return;
 
         _targetThickness = GetReachableOutlineThickness();
+        if (Mathf.Abs(_currentThickness - _targetThickness) <= OutlineEpsilon)
+        {
+            if (_currentThickness != _targetThickness)
+            {
+                _currentThickness = _targetThickness;
+                ApplyOutline(_currentThickness, Colors.Black);
+            }
+            return;
+        }
+
         _currentThickness = Mathf.Lerp(_currentThickness, _targetThickness, (float)(delta * OutlineLerpSpeed));
+        if (Mathf.Abs(_currentThickness - _targetThickness) <= OutlineEpsilon)
+        {
+            _currentThickness = _targetThickness;
+        }
         ApplyOutline(_currentThickness, Colors.Black);
     }
 
@@ -145,9 +161,14 @@ public abstract partial class Building : Node2D
         IReadOnlyList<BusStop> reachableStops = ReachableBusStops;
         if (reachableStops.Count > 0)
         {
-            return reachableStops.Any(stop => stop.IsSelected)
-                ? SelectedBusStopOutlineThickness
-                : ReachableOutlineThickness;
+            for (int i = 0; i < reachableStops.Count; i++)
+            {
+                if (reachableStops[i].IsSelected)
+                {
+                    return SelectedBusStopOutlineThickness;
+                }
+            }
+            return ReachableOutlineThickness;
         }
 
         if (ReachableBusStop is PreviewBusStop && LevelState.LevelUI?.IsValidPlacement == true)
