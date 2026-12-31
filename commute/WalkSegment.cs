@@ -1,4 +1,9 @@
 using Godot;
+using BusRouting.BusStops;
+using BusRouting.Utils.Constants;
+
+
+namespace BusRouting.Commutes;
 
 /// <summary>
 /// Represents a segment of a commute where a passenger walks from one point to another.

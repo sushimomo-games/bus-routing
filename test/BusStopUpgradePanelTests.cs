@@ -1,6 +1,19 @@
 using GdUnit4;
 using Godot;
 using static GdUnit4.Assertions;
+using BusRouting.BusStops;
+using BusRouting.UI.LevelHud.Upgrades;
+using BusRouting.UI.LevelHud.InformationPanel;
+using BusRouting.UI.LevelHud.UpgradeTiles;
+using BusRouting.BusLines;
+using BusRouting.BusLineEditing;
+using BusRouting.Levels;
+using BusRouting.Utils.Constants;
+
+
+
+
+namespace BusRouting.Test;
 
 [TestSuite]
 [RequireGodotRuntime]

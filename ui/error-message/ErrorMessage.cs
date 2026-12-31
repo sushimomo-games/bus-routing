@@ -1,6 +1,8 @@
 using Godot;
 using System;
 
+namespace BusRouting.UI.Errors;
+
 public partial class ErrorMessage : Control
 {
     public Label ErrorMessageTextLabel => GetChild<Label>(1);

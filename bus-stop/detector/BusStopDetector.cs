@@ -1,6 +1,10 @@
 using Godot;
 using System.Collections.Generic;
 using System.Linq;
+using BusRouting.BusStops.Preview;
+
+
+namespace BusRouting.BusStops.Detector;
 
 /// <summary>
 /// Detects all bus stops whose walk radius overlaps this detector's segment.

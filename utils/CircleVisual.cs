@@ -1,5 +1,7 @@
 using Godot;
 
+namespace BusRouting.Utils;
+
 /// <summary>
 /// Programmatically draws an antialiased circle (with an optional border).
 /// When placed under an Area2D with a CircleShape2D named "CollisionShape2D"

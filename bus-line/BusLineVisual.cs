@@ -2,9 +2,22 @@ using Godot;
 using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
-using static PathGeometry;
+using static BusRouting.Utils.PathGeometry;
 
 using Vector2 = Godot.Vector2;
+using BusRouting.Road;
+using BusRouting.Utils;
+using BusRouting.Buildings.Houses;
+using BusRouting.BusLineEditing;
+using BusRouting.BusStops;
+using BusRouting.Levels;
+using BusRouting.Utils.Constants;
+using BusRouting.Utils.ExtensionClasses;
+
+
+
+
+namespace BusRouting.BusLines;
 
 public partial class BusLineVisual : Node2D
 {

@@ -1,5 +1,7 @@
 using Godot;
 
+namespace BusRouting.UI.HoverScaler;
+
 public partial class HoverScaler : Node
 {
     /// <summary>

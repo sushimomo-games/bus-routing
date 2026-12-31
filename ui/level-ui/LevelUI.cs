@@ -1,9 +1,24 @@
 using Godot;
 using System;
 using System.Linq;
-using static LevelState;
-using static Path;
-using static EditorTool;
+using static BusRouting.Levels.LevelState;
+using static BusRouting.Utils.Constants.Path;
+using static BusRouting.BusLineEditing.EditorTool;
+using BusRouting.BusLineEditing;
+using BusRouting.BusStops.Preview;
+using BusRouting.Levels;
+using BusRouting.Road.Edge;
+using BusRouting.Utils.Constants;
+using BusRouting.BusStops;
+using BusRouting.UI.Errors;
+using BusRouting.BusLines;
+using BusRouting.Road;
+using BusRouting.Save;
+
+
+
+
+namespace BusRouting.UI.LevelHud;
 
 /// <summary>
 /// The LevelUI class is responsible for managing the user interface elements related to the level, 

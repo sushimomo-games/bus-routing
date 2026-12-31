@@ -1,10 +1,21 @@
 using Godot;
 using System.Collections.Generic;
 using System.Linq;
-using static EditorState;
-using static LevelState;
-using static BusLineCreationStep;
-using static Path;
+using static BusRouting.BusLineEditing.EditorState;
+using static BusRouting.Levels.LevelState;
+using static BusRouting.BusLineEditing.BusLineCreationStep;
+using static BusRouting.Utils.Constants.Path;
+using BusRouting.BusLineEditing;
+using BusRouting.Levels;
+using BusRouting.UI.Errors;
+using BusRouting.Utils.Constants;
+using BusRouting.BusStops;
+using BusRouting.Utils.ExtensionClasses;
+
+
+
+
+namespace BusRouting.Road;
 
 public partial class RoadNodeArea : Area2D
 {

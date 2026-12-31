@@ -1,5 +1,7 @@
 using Godot;
 
+namespace BusRouting.Shaders;
+
 /// <summary>
 /// Ensures the shadow shader's <see cref="Polygon2D"/> covers the full world
 /// immediately from frame 0 without waiting for Camera2D transforms to settle.

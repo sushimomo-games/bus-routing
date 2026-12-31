@@ -1,6 +1,17 @@
 using Godot;
 using System.Linq;
 using System.Collections.Generic;
+using BusRouting.BusStops;
+using BusRouting.Road;
+using BusRouting.Road.Edge;
+using BusRouting.BusLines;
+using BusRouting.Levels;
+using BusRouting.Utils.Constants;
+
+
+
+
+namespace BusRouting.BusLineEditing;
 
 /// <summary> 
 /// Represents an edit operation that handles the addition or removal of bus stops in a bus line.

@@ -3,7 +3,9 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using static Path;
+using BusRouting.Buildings;
+using BusRouting.Road;
+using static BusRouting.Utils.Constants.Path;
 
 [Tool]
 public partial class MapEditorPlugin : EditorPlugin

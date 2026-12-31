@@ -1,7 +1,19 @@
 using Godot;
 using System.Collections.Generic;
 using System.Linq;
-using static GlobalConstants;
+using static BusRouting.Utils.Constants.GlobalConstants;
+using BusRouting.Buildings;
+using BusRouting.Utils.Constants;
+using BusRouting.BusLines;
+using BusRouting.BusStops;
+using BusRouting.Buildings.Destinations;
+using BusRouting.Buildings.Houses;
+using BusRouting.Levels;
+
+
+
+
+namespace BusRouting.BusLineEditing;
 
 /// <summary>
 /// Smoothly dims other bus lines and unserved buildings while a bus line is

@@ -1,7 +1,15 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using static GlobalConstants;
+using static BusRouting.Utils.Constants.GlobalConstants;
+using BusRouting.Utils.Constants;
+using BusRouting.BusStops;
+using BusRouting.Utils;
+
+
+
+
+namespace BusRouting.Commutes;
 
 public partial class Commute
 {

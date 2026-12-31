@@ -1,3 +1,5 @@
+namespace BusRouting.Utils.Constants;
+
 /// <summary>
 /// Holds constant cost values used throughout the project.
 /// </summary>

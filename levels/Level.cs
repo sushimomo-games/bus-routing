@@ -1,9 +1,21 @@
 using Godot;
 using System;
-using static LevelState;
-using static BusLineEditor;
-using static BusLineCreationStep;
-using static EditorState;
+using static BusRouting.Levels.LevelState;
+using static BusRouting.BusLineEditing.BusLineEditor;
+using static BusRouting.BusLineEditing.BusLineCreationStep;
+using static BusRouting.BusLineEditing.EditorState;
+using BusRouting.BusLineEditing;
+using BusRouting.BusLines;
+using BusRouting.Road.Edge;
+using BusRouting.Road.Intersection;
+using BusRouting.Save;
+using BusRouting.UI.LevelHud;
+using BusRouting.UI.Menus.EndOfDay;
+using BusRouting.Utils.Constants;
+
+
+
+namespace BusRouting.Levels;
 
 /// <summary>
 /// This script is to be attached to the root of each level.

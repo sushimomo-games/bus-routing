@@ -1,6 +1,11 @@
 using Godot;
 using System.Collections.Generic;
 using System.Linq;
+using BusRouting.BusLines;
+using BusRouting.Road;
+
+
+namespace BusRouting.BusLineEditing;
 
 /// <summary>
 /// Represents an edit operation that handles the addition or removal of segments in a bus line.

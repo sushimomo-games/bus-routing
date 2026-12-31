@@ -1,6 +1,8 @@
 using Godot;
 using System.Collections.Generic;
 
+namespace BusRouting.BusLineEditing;
+
 /// <summary>
 /// Undo and redo history for edits made with the bus line editor.
 /// </summary>

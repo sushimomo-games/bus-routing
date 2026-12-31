@@ -1,5 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
+using BusRouting.BusLines;
+
+
+namespace BusRouting.BusStops;
 
 /// <summary>
 /// How deleting a bus stop affects a bus line that passes through it.

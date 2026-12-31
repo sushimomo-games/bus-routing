@@ -1,5 +1,9 @@
 using Godot;
-using static GlobalConstants;
+using static BusRouting.Utils.Constants.GlobalConstants;
+using BusRouting.Utils.Constants;
+
+
+namespace BusRouting.Commutes;
 
 /// <summary>
 /// Abstract base class representing a segment of a commute,

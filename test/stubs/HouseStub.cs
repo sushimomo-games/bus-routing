@@ -1,4 +1,8 @@
 using Godot;
+using BusRouting.Buildings.Houses;
+
+
+namespace BusRouting.Test.Stubs;
 
 /// <summary>
 /// A stub implementation of the House class for testing purposes.

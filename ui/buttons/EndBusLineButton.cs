@@ -1,7 +1,11 @@
 using Godot;
-using static EditorState;
-using static BusLineCreationStep;
-using static BusLineEditor;
+using static BusRouting.BusLineEditing.EditorState;
+using static BusRouting.BusLineEditing.BusLineCreationStep;
+using static BusRouting.BusLineEditing.BusLineEditor;
+using BusRouting.BusLineEditing;
+
+
+namespace BusRouting.UI.Buttons;
 
 public partial class EndBusLineButton : Button
 {

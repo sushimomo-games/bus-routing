@@ -1,4 +1,8 @@
 using System.Collections.Generic;
+using BusRouting.Road;
+
+
+namespace BusRouting.BusLineEditing;
 
 /// <summary>
 /// A slice made with the slice tool while editing a bus line: the player clicked a

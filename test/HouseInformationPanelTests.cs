@@ -4,6 +4,19 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using static GdUnit4.Assertions;
+using BusRouting.Buildings.Destinations;
+using BusRouting.Buildings.Houses;
+using BusRouting.BusLines;
+using BusRouting.BusStops;
+using BusRouting.Commutes;
+using BusRouting.Levels;
+using BusRouting.Test.Stubs;
+using BusRouting.UI.LevelHud.InformationPanel;
+using BusRouting.Utils;
+using BusRouting.Utils.Constants;
+
+
+namespace BusRouting.Test;
 
 [TestSuite]
 [RequireGodotRuntime]

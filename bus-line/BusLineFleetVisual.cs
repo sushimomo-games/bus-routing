@@ -1,7 +1,15 @@
 using Godot;
 using System.Collections.Generic;
 using System.Linq;
-using static GlobalConstants;
+using static BusRouting.Utils.Constants.GlobalConstants;
+using BusRouting.Utils.Constants;
+using BusRouting.Buildings.Houses;
+using BusRouting.BusStops;
+using BusRouting.Levels;
+
+
+
+namespace BusRouting.BusLines;
 
 /// <summary>
 /// Animates crisp rectangular buses ping-ponging along a finalized bus line,

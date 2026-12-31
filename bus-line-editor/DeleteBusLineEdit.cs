@@ -1,3 +1,7 @@
+using BusRouting.BusLines;
+
+namespace BusRouting.BusLineEditing;
+
 /// <summary>
 /// A state object for a finalized bus line deleted from the bus line list.
 /// </summary>

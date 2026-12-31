@@ -1,5 +1,7 @@
 using Godot;
 
+namespace BusRouting.Buildings;
+
 /// <summary>
 /// Draws four sharp 90-degree corner brackets around a building (sized from its
 /// LightOccluder2D bounds): faint static brackets on hover, and full-opacity

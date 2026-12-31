@@ -1,3 +1,5 @@
+namespace BusRouting.Utils;
+
 /// <summary>
 /// A class for generating deterministic random numbers.
 /// </summary>

@@ -1,5 +1,9 @@
 using GdUnit4;
 using static GdUnit4.Assertions;
+using BusRouting.BusStops;
+
+
+namespace BusRouting.Test;
 
 [TestSuite]
 public class BusStopDeletionPlanTests

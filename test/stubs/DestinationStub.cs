@@ -1,4 +1,8 @@
 using Godot;
+using BusRouting.Buildings.Destinations;
+
+
+namespace BusRouting.Test.Stubs;
 
 /// <summary>
 /// A stub implementation of the Destination class for testing purposes.

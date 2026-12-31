@@ -2,7 +2,18 @@ using Godot;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using static LevelState;
+using static BusRouting.Levels.LevelState;
+using BusRouting.Buildings.Houses;
+using BusRouting.Levels;
+using BusRouting.Road;
+using BusRouting.BusStops;
+using BusRouting.BusLineEditing;
+using BusRouting.Utils;
+
+
+
+
+namespace BusRouting.BusLines;
 
 /// <summary>
 /// Represents a finalized bus line running in the simulation.

@@ -1,7 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using static GlobalConstants;
+using static BusRouting.Utils.Constants.GlobalConstants;
+using BusRouting.Utils.Constants;
+using BusRouting.BusStops;
+using BusRouting.Commutes;
+
+
+
+namespace BusRouting.Utils;
 
 /// <summary>
 /// Calculates the probability that a resident uses the bus for their commute,

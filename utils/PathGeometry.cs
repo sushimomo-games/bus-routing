@@ -1,4 +1,8 @@
 using Godot;
+using BusRouting.Road;
+
+
+namespace BusRouting.Utils;
 
 /// <summary>
 /// A collection of geometric utility methods for calculating directions.

@@ -1,5 +1,7 @@
 using Godot;
 
+namespace BusRouting.UI.HoverColorTransition;
+
 /// <summary>
 /// Smoothly lerps a parent <see cref="Button"/>'s background color between its
 /// normal and hover <see cref="StyleBoxFlat"/> colors on hover/unhover.

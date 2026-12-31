@@ -1,5 +1,7 @@
 using Godot;
 
+namespace BusRouting.Road.Intersection;
+
 /// <summary>
 /// Represents a junction or intersection in the road network.
 /// Inherits neighbor management from RoadNode.

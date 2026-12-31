@@ -1,7 +1,17 @@
 using Godot;
 using System;
-using static EditorState;
-using static LevelState;
+using static BusRouting.BusLineEditing.EditorState;
+using static BusRouting.Levels.LevelState;
+using BusRouting.BusLineEditing;
+using BusRouting.Levels;
+using BusRouting.BusLines;
+using BusRouting.UI.LevelHud.BusLineListUI;
+using BusRouting.Utils.Constants;
+
+
+
+
+namespace BusRouting.UI.Info;
 
 public partial class InfoWindow : Control
 {

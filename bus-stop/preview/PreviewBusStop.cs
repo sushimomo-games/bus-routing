@@ -1,6 +1,8 @@
 using Godot;
 using System;
 
+namespace BusRouting.BusStops.Preview;
+
 public partial class PreviewBusStop : Node2D
 {
     public Area2D IntersectionDetector;

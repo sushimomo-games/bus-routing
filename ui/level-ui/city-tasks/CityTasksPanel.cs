@@ -1,4 +1,10 @@
 using Godot;
+using BusRouting.Buildings.Destinations;
+using BusRouting.Levels;
+using BusRouting.Utils.Constants;
+
+
+namespace BusRouting.UI.LevelHud.CityTasks;
 
 /// <summary>
 /// Collapsible top-left panel combining the current level's City Goal card

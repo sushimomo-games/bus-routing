@@ -1,5 +1,10 @@
 using Godot;
 using System.Collections.Generic;
+using BusRouting.BusLines;
+using BusRouting.Road;
+
+
+namespace BusRouting.Utils.ExtensionClasses;
 
 /// <summary>
 /// Provides validation extension methods for lists of draft segments.

@@ -1,11 +1,25 @@
 using Godot;
 using System.Collections.Generic;
 using System.Linq;
-using static EditorState;
-using static LevelState;
-using static LineFactory;
-using static Path;
-using static BusLineCreationStep;
+using static BusRouting.BusLineEditing.EditorState;
+using static BusRouting.Levels.LevelState;
+using static BusRouting.Utils.LineFactory;
+using static BusRouting.Utils.Constants.Path;
+using static BusRouting.BusLineEditing.BusLineCreationStep;
+using BusRouting.BusLines;
+using BusRouting.Levels;
+using BusRouting.Road;
+using BusRouting.Utils;
+using BusRouting.Utils.Constants;
+using BusRouting.BusStops;
+using BusRouting.Save;
+using BusRouting.UI.Errors;
+using BusRouting.Utils.ExtensionClasses;
+
+
+
+
+namespace BusRouting.BusLineEditing;
 
 public partial class BusLineEditor : Node
 {

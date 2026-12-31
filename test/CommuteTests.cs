@@ -2,7 +2,18 @@ using GdUnit4;
 using Godot;
 using System.Collections.Generic;
 using static GdUnit4.Assertions;
-using static GlobalConstants;
+using static BusRouting.Utils.Constants.GlobalConstants;
+using BusRouting.Road;
+using BusRouting.Utils.Constants;
+using BusRouting.BusLines;
+using BusRouting.BusStops;
+using BusRouting.Commutes;
+using BusRouting.Levels;
+
+
+
+
+namespace BusRouting.Test;
 
 [TestSuite]
 [RequireGodotRuntime]

@@ -1,4 +1,8 @@
 using Godot;
+using BusRouting.Levels;
+
+
+namespace BusRouting.UI.LevelHud;
 
 /// <summary>
 /// Displays the city's overall transit satisfaction as a 0–100 progress bar.

@@ -1,5 +1,7 @@
 using Godot;
 
+namespace BusRouting.UI.LevelHud.CityTasks;
+
 /// <summary>
 /// Sharp-cornered satisfaction progress bar that displays a shaded goal zone
 /// up to <see cref="GoalFraction"/>, a crisp goal marker line, and switches

@@ -2,8 +2,22 @@ using Godot;
 using System.Collections.Generic;
 using System.Linq;
 using System;
-using static PathGeometry;
-using static Satisfaction;
+using static BusRouting.Utils.PathGeometry;
+using static BusRouting.Utils.Satisfaction;
+using BusRouting.Buildings.Destinations;
+using BusRouting.Buildings.Houses;
+using BusRouting.Road;
+using BusRouting.Road.Edge;
+using BusRouting.UI.LevelHud;
+using BusRouting.UI.LevelHud.InformationPanel;
+using BusRouting.Utils;
+using BusRouting.BusLines;
+using BusRouting.ColorPalette;
+
+
+
+
+namespace BusRouting.Levels;
 
 /// <summary>
 /// Holds the state of the level, including all routes.

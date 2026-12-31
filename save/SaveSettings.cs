@@ -1,5 +1,7 @@
 using Godot;
 
+namespace BusRouting.Save;
+
 public static class SaveSettings
 {
     private const string SaveSettingsPath = "user://player-settings.cfg";

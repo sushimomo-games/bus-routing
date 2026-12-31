@@ -1,6 +1,10 @@
 using Godot;
 using System;
-using static LevelState;
+using static BusRouting.Levels.LevelState;
+using BusRouting.Levels;
+
+
+namespace BusRouting.UI.LevelHud;
 
 public partial class BudgetLabel : Label
 {

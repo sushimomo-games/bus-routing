@@ -1,5 +1,10 @@
 using Godot;
 using System.Linq;
+using BusRouting.BusStops;
+using BusRouting.UI.LevelHud.UpgradeTiles;
+
+
+namespace BusRouting.UI.LevelHud.Upgrades;
 
 /// <summary>
 /// The upgrades section of the information panel. Shows a tile for each bus

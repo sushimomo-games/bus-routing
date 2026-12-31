@@ -1,5 +1,9 @@
 using Godot;
 using System;
+using BusRouting.Utils.ExtensionClasses;
+
+
+namespace BusRouting.Camera;
 
 public partial class Camera : Camera2D
 {

@@ -1,10 +1,22 @@
 using System.Threading;
 using Godot;
-using static LevelState;
+using static BusRouting.Levels.LevelState;
 using System.Linq;
-using static Path;
+using static BusRouting.Utils.Constants.Path;
 using System.Collections.Generic;
 using Microsoft.CodeAnalysis.VisualBasic.Syntax;
+using BusRouting.Levels;
+using BusRouting.Utils.Constants;
+using BusRouting.BusLines;
+using BusRouting.BusLineEditing;
+using BusRouting.Road;
+using BusRouting.Road.Edge;
+using BusRouting.UI.Errors;
+
+
+
+
+namespace BusRouting.BusStops;
 
 public partial class BusStopDeletor : Area2D
 {

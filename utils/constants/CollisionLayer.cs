@@ -1,3 +1,5 @@
+namespace BusRouting.Utils.Constants;
+
 /// <summary>
 /// Contains constant values for collision layers that were set up in the
 /// editor.

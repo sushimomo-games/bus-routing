@@ -1,3 +1,5 @@
+namespace BusRouting.Utils.Constants;
+
 /// <summary>
 /// Holds constant paths used throughout the project.
 /// Using these constants avoids needing to change hardcoded path strings

@@ -1,6 +1,8 @@
 using Godot;
 using System.Collections.Generic;
 
+namespace BusRouting.ColorPalette;
+
 /// <summary>
 /// A collection of key-value pairs to associate color names with their
 /// values.

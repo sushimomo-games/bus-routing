@@ -1,6 +1,12 @@
 using GdUnit4;
 using static GdUnit4.Assertions;
-using static GlobalConstants;
+using static BusRouting.Utils.Constants.GlobalConstants;
+using BusRouting.Utils.Constants;
+using BusRouting.BusLines;
+
+
+
+namespace BusRouting.Test;
 
 [TestSuite]
 public class BusLineFleetVisualTests

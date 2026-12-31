@@ -1,3 +1,5 @@
+namespace BusRouting.Utils.Constants;
+
 /// <summary>
 /// Holds global constant values used throughout the project.
 /// </summary>

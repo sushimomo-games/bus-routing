@@ -3,6 +3,15 @@ using Godot;
 using System.Collections.Generic;
 using System.Linq;
 using static GdUnit4.Assertions;
+using BusRouting.Buildings.Houses;
+using BusRouting.UI.LevelHud.InformationPanel;
+using BusRouting.BusStops;
+using BusRouting.Levels;
+using BusRouting.Utils.Constants;
+
+
+
+namespace BusRouting.Test;
 
 [TestSuite]
 [RequireGodotRuntime]

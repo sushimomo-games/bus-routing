@@ -1,3 +1,5 @@
+namespace BusRouting.BusLineEditing;
+
 /// <summary>
 /// An abstract base class for all edit operations made via the bus line editor tool.
 /// </summary>

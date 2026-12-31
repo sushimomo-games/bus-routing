@@ -1,7 +1,26 @@
 using Godot;
 using System.Collections.Generic;
 using System.Linq;
-using static EditorState;
+using static BusRouting.BusLineEditing.EditorState;
+using BusRouting.Buildings.Destinations;
+using BusRouting.Buildings.Houses;
+using BusRouting.BusLineEditing;
+using BusRouting.BusStops;
+using BusRouting.BusLines;
+using BusRouting.Commutes;
+using BusRouting.UI.LevelHud.Upgrades;
+using BusRouting.Buildings;
+using BusRouting.Levels;
+using BusRouting.UI.LevelHud.BusLineListUI;
+using BusRouting.Utils;
+using BusRouting.Utils.Constants;
+using BusRouting.Utils.ExtensionClasses;
+
+
+
+
+
+namespace BusRouting.UI.LevelHud.InformationPanel;
 
 /// <summary>
 /// Displays details and actions for the currently selected bus line, bus stop,

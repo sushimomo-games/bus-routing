@@ -1,5 +1,7 @@
 using Godot;
 
+namespace BusRouting.Sound;
+
 [GlobalClass]
 public partial class SoundEffectSet : Resource
 {

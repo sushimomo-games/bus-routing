@@ -1,6 +1,8 @@
 using Godot;
 using System;
 
+namespace BusRouting.Utils.ExtensionClasses;
+
 /// <summary>
 /// Extension methods for Godot's InputEvent.
 /// </summary>

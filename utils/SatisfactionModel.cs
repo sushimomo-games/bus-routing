@@ -1,6 +1,13 @@
 using Godot;
 using System.Collections.Generic;
-using static GlobalConstants;
+using static BusRouting.Utils.Constants.GlobalConstants;
+using BusRouting.Buildings.Houses;
+using BusRouting.Utils.Constants;
+using BusRouting.Commutes;
+
+
+
+namespace BusRouting.Utils;
 
 /// <summary>
 /// Calculates resident and city-wide transit satisfaction and maps satisfaction

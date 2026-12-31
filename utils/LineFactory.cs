@@ -1,6 +1,8 @@
 using Godot;
 using System;
 
+namespace BusRouting.Utils;
+
 /// <summary>
 /// For ease of creating new Line2D objects. Godot does not have a built-in
 /// method for creating a Line2D with a single point, so this class provides

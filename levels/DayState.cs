@@ -1,5 +1,7 @@
 using System;
 
+namespace BusRouting.Levels;
+
 /// <summary>
 /// Tracks the active day and the report shown between days.
 /// </summary>
