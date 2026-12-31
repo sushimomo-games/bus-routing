@@ -6,3 +6,6 @@ charset = utf-8
 [*.cs]
 indent_style = space
 indent_size = 4
+
+# Allow Godot's default _on_* signal handler naming without IDE1006 warnings
+dotnet_diagnostic.IDE1006.severity = none
